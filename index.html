@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ColoView · 3D und WebXR Koloskopie</title>
+  <style>
+    :root {
+      --bg-base: #090a0f;
+      --bg-surface: rgba(17, 19, 27, 0.92);
+      --bg-card: rgba(24, 27, 38, 0.94);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-accent: rgba(244, 63, 94, 0.45);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #e11d48;
+      --accent-soft: #fb7185;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      overflow: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+    #app { position: fixed; inset: 0; }
+
+    /* --- MENÜBILDSCHIRM --- */
+    #menu-screen {
+      position: fixed; inset: 0; z-index: 30;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(225, 29, 72, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.09), transparent 50%),
+        rgba(9, 10, 15, 0.94);
+      backdrop-filter: blur(14px);
+      display: flex; align-items: center; justify-content: center; padding: 14px 20px;
+    }
+    .menu-panel {
+      max-width: 960px; width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px; padding: 20px 26px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.78);
+    }
+    .menu-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 16px; margin-bottom: 14px;
+    }
+    .brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .brand-title {
+      font-size: 1.65rem; font-weight: 750; letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 30%, #fda4af 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-badge {
+      font-size: 0.70rem; font-weight: 600; letter-spacing: 0.06em;
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(225, 29, 72, 0.16);
+      border: 1px solid var(--border-accent);
+      color: #fda4af; text-transform: uppercase;
+    }
+    .menu-lead { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.4; max-width: 690px; }
+
+    /* Schalter-Leiste auf dem Hauptmenue (Texturierung und Audiokommentare) */
+    .menu-toggles-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px;
+      margin-top: 12px;
+    }
+    .texture-toggle-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 10px 14px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+    }
+    .texture-toggle-info strong {
+      display: block; font-size: 0.85rem; color: var(--text-primary); margin-bottom: 2px;
+    }
+    .texture-toggle-info span {
+      display: block; font-size: 0.74rem; color: var(--text-secondary); line-height: 1.32;
+    }
+    .texture-status {
+      display: inline-block; margin-top: 4px; font-size: 0.69rem; font-weight: 600;
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14); color: #cbd5e1;
+    }
+    .texture-status.ready { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .texture-status.missing { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+
+    .switch {
+      position: relative; display: inline-block; width: 50px; height: 26px; flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: rgba(148, 163, 184, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px; transition: background 0.2s, border-color 0.2s;
+    }
+    .slider::before {
+      position: absolute; content: ""; height: 18px; width: 18px; left: 3px; top: 3px;
+      background: #f8fafc; border-radius: 50%; transition: transform 0.2s;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+    .switch input:checked + .slider {
+      background: var(--accent); border-color: var(--accent-soft);
+    }
+    .switch input:checked + .slider::before {
+      transform: translateX(24px);
+    }
+
+    /* Optionales Endoskopie-Referenzfoto in der Befund-Infokarte */
+    #card-photo-wrap {
+      display: none; margin-bottom: 11px; border-radius: 10px; overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12); background: #090a0f;
+    }
+    #card-photo { width: 100%; height: 154px; object-fit: cover; display: block; }
+    #card-photo-caption {
+      font-size: 0.70rem; color: var(--text-secondary);
+      padding: 5px 9px; background: rgba(9, 10, 15, 0.85);
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 8px 13px; border-radius: 10px;
+      font-size: 0.83rem; font-weight: 500; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.10); border-color: rgba(255, 255, 255, 0.22); }
+
+    .mode-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px;
+    }
+
+    .mode-card {
+      text-align: left; padding: 14px 16px; border-radius: 13px; cursor: pointer;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .mode-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-soft);
+      background: rgba(32, 35, 49, 0.98);
+    }
+    .mode-card-top {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+    }
+    .mode-icon {
+      width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(225, 29, 72, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      font-size: 1.02rem;
+    }
+    .mode-card h3 { font-size: 0.98rem; font-weight: 650; color: #fff; }
+    .mode-card p { font-size: 0.81rem; color: var(--text-secondary); line-height: 1.38; }
+    .mode-hint {
+      font-size: 0.73rem; color: var(--accent-soft); font-weight: 500;
+      padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .menu-footer {
+      margin-top: 12px; padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.74rem; color: var(--text-muted);
+    }
+
+    @media (max-height: 670px) and (min-width: 721px) {
+      #menu-screen { padding: 10px 16px; }
+      .menu-panel { padding: 14px 20px; }
+      .menu-header { margin-bottom: 10px; }
+      .brand-title { font-size: 1.45rem; }
+      .menu-lead { font-size: 0.82rem; line-height: 1.32; }
+      .mode-grid { gap: 8px; }
+      .mode-card { padding: 10px 13px; gap: 6px; }
+      .mode-card-top { margin-bottom: 4px; }
+      .mode-icon { width: 28px; height: 28px; font-size: 0.92rem; }
+      .mode-card h3 { font-size: 0.92rem; }
+      .mode-card p { font-size: 0.77rem; line-height: 1.32; }
+      .mode-hint { padding-top: 5px; font-size: 0.70rem; }
+      .menu-toggles-grid { gap: 8px; margin-top: 8px; }
+      .texture-toggle-bar { padding: 8px 12px; }
+      .texture-toggle-info strong { font-size: 0.80rem; }
+      .texture-toggle-info span { font-size: 0.70rem; line-height: 1.25; }
+      .texture-status { margin-top: 3px; font-size: 0.66rem; }
+      .menu-footer { margin-top: 8px; padding-top: 8px; font-size: 0.71rem; }
+    }
+
+    #mobile-card-toggle {
+      display: none;
+      margin-left: auto;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      .menu-panel { max-height: 92vh; overflow-y: auto; padding: 20px; }
+      .mode-grid { grid-template-columns: 1fr; }
+      .menu-toggles-grid { grid-template-columns: 1fr; }
+
+      .hud-top {
+        top: 8px; left: 8px; right: 8px; gap: 6px;
+        flex-wrap: wrap;
+      }
+      .pill {
+        padding: 5px 10px; gap: 6px; font-size: 0.74rem;
+      }
+      .progress-bar { width: 64px; }
+      #hud-mode-pill { display: none; }
+
+      #minimap-container {
+        left: 8px; bottom: 64px; padding: 6px; border-radius: 10px;
+      }
+      #colon-minimap { width: 92px; height: 92px; }
+      .minimap-credit { display: none; }
+
+      .toolbar, #search-banner {
+        bottom: 8px; left: 8px; right: 8px; transform: none;
+        width: auto; max-width: calc(100vw - 16px);
+        padding: 5px 6px; gap: 4px; flex-wrap: wrap; justify-content: center;
+        border-radius: 12px;
+      }
+      .tool-btn { padding: 6px 8px; font-size: 0.74rem; }
+
+      /* Smartphone-Befundtafel: volle Breite auch eingeklappt, damit Titel & Ausklapp-Button gut lesbar bleiben */
+      #info-card {
+        left: 8px; right: 8px; top: 50px; width: auto;
+        padding: 8px 12px; border-radius: 12px;
+        background: rgba(24, 27, 38, 0.84);
+        backdrop-filter: blur(8px);
+        max-height: 54vh; overflow-y: auto;
+      }
+      #mobile-card-toggle { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+      #info-card:not(.mobile-expanded) .sub,
+      #info-card:not(.mobile-expanded) #card-photo-wrap,
+      #info-card:not(.mobile-expanded) .size-box,
+      #info-card:not(.mobile-expanded) p.desc,
+      #info-card:not(.mobile-expanded) .card-actions {
+        display: none;
+      }
+      #info-card:not(.mobile-expanded) h2 {
+        font-size: 0.92rem; margin-bottom: 0;
+      }
+      #info-card.mobile-expanded {
+        left: 8px; right: 8px; top: 50px;
+        padding: 13px 14px;
+        background: rgba(24, 27, 38, 0.94);
+      }
+
+      #tour-intro-card {
+        padding: 16px; max-height: 78vh; overflow-y: auto;
+      }
+    }
+
+    /* --- INFO MODAL --- */
+    #info-modal {
+      position: fixed; inset: 0; z-index: 40;
+      background: rgba(5, 6, 10, 0.82);
+      backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .info-box {
+      max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto;
+      background: #12141e;
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px; padding: 24px 26px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+    }
+    .info-box h2 { font-size: 1.25rem; margin-bottom: 12px; color: #fff; }
+    .info-section { margin-bottom: 16px; }
+    .info-section h4 {
+      font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--accent-soft); margin-bottom: 6px;
+    }
+    .info-section p { font-size: 0.86rem; color: var(--text-secondary); line-height: 1.52; }
+    .imprint-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px; padding: 14px;
+      font-size: 0.86rem; color: var(--text-primary); line-height: 1.55;
+    }
+    #email-reveal-area { margin-top: 10px; }
+    #decrypted-email, .info-link {
+      color: var(--cyan); font-weight: 600; text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    #decrypted-email {
+      display: inline-block; margin-top: 4px;
+      font-size: 0.9rem; user-select: text; text-decoration: none;
+    }
+    .info-link:hover { color: #7dd3fc; }
+
+    /* --- HUD WÄHREND DER UNTERSUCHUNG --- */
+    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
+    .hud-top {
+      position: absolute; top: 16px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .pill {
+      pointer-events: auto;
+      background: var(--bg-surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px; padding: 8px 16px;
+      font-size: 0.85rem; display: flex; align-items: center; gap: 12px;
+    }
+    .progress-bar {
+      width: 150px; height: 5px; background: rgba(255,255,255,0.1);
+      border-radius: 4px; overflow: hidden;
+    }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent-soft); transition: width 0.1s; }
+
+    /* Anatomische Übersichtskarte (Darmkarte) */
+    #minimap-container {
+      pointer-events: auto;
+      position: absolute; left: 16px; bottom: 80px;
+      background: var(--bg-surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px; padding: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+    .minimap-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.75rem; color: var(--text-secondary); font-weight: 600;
+      margin-bottom: 6px;
+    }
+    #colon-minimap {
+      display: block; border-radius: 8px; cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .minimap-credit { margin-top: 5px; font-size: 0.65rem; color: var(--text-muted); text-align: right; }
+
+    /* Navigationsleiste unten */
+    .toolbar {
+      pointer-events: auto;
+      position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 8px; align-items: center;
+      background: var(--bg-surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px; padding: 7px 10px;
+    }
+    .tool-btn {
+      background: transparent; border: 1px solid transparent; color: var(--text-primary);
+      padding: 7px 13px; border-radius: 9px; cursor: pointer; font-size: 0.84rem;
+      white-space: nowrap;
+    }
+    .tool-btn:hover { background: rgba(255, 255, 255, 0.07); }
+    .tool-btn.primary { background: var(--accent); color: #fff; font-weight: 600; }
+    .tool-btn.primary:hover { background: #be123c; }
+
+    /* Befund-Karte (Geführte Tour und Freie Bewegung) */
+    #info-card {
+      pointer-events: auto;
+      position: absolute; right: 18px; top: 72px; width: 345px;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px; padding: 18px;
+      display: none;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+    }
+    #info-card .tag {
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--accent-soft); margin-bottom: 4px; font-weight: 600;
+    }
+    #info-card h2 { font-size: 1.12rem; margin-bottom: 3px; }
+    #info-card .sub { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 11px; }
+    .size-box {
+      background: rgba(225, 29, 72, 0.12);
+      border-left: 3px solid var(--accent-soft);
+      padding: 8px 10px; border-radius: 6px;
+      font-size: 0.82rem; margin-bottom: 11px;
+    }
+    #info-card p.desc { font-size: 0.86rem; line-height: 1.5; color: #cbd5e1; margin-bottom: 14px; }
+    .card-actions { display: flex; gap: 7px; }
+    .action-btn {
+      flex: 1; padding: 8px 9px; border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff; cursor: pointer; font-size: 0.80rem; white-space: nowrap;
+    }
+    .action-btn:hover { background: rgba(255, 255, 255, 0.12); }
+    .action-btn.primary { background: var(--accent); border-color: var(--accent-soft); font-weight: 600; }
+    .action-btn.primary:hover { background: #be123c; }
+
+    /* Einfuehrungs-Infotafel zu Beginn der Gefuehrten Tour */
+    #tour-intro-card {
+      pointer-events: auto;
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      max-width: 560px; width: calc(100% - 32px);
+      background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-accent);
+      border-radius: 18px; padding: 24px 26px;
+      display: none; z-index: 20;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85);
+    }
+    #tour-intro-card .tag {
+      font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--accent-soft); margin-bottom: 5px; font-weight: 650;
+    }
+    #tour-intro-card h2 {
+      font-size: 1.32rem; margin-bottom: 12px; color: #fff;
+    }
+    .intro-facts {
+      display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px;
+    }
+    .intro-fact-item {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px; padding: 10px 13px;
+    }
+    .intro-fact-item strong {
+      display: block; font-size: 0.80rem; color: var(--accent-soft);
+      text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px;
+    }
+    .intro-fact-item p {
+      font-size: 0.85rem; color: #e2e8f0; line-height: 1.45;
+    }
+    #btn-start-guided-tour {
+      width: 100%; padding: 11px 16px; border-radius: 11px;
+      background: var(--accent); border: 1px solid var(--accent-soft);
+      color: #fff; font-size: 0.94rem; font-weight: 650; cursor: pointer;
+      transition: background 0.15s;
+    }
+    #btn-start-guided-tour:hover { background: #be123c; }
+
+    /* Suchmodus-Aktions-Pill */
+    #search-banner {
+      pointer-events: auto;
+      position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-accent);
+      border-radius: 999px; padding: 9px 18px;
+      display: none; align-items: center; gap: 14px;
+      font-size: 0.86rem; box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+    }
+
+    #toast {
+      position: absolute; top: 70px; left: 50%; transform: translateX(-50%);
+      background: #181b26; border: 1px solid var(--accent-soft);
+      padding: 8px 18px; border-radius: 999px; font-size: 0.85rem;
+      opacity: 0; transition: opacity 0.22s; pointer-events: none; z-index: 15;
+    }
+
+    /* --- AUSWERTUNGS-SHEET (POLYPENSUCHE) --- */
+    #eval-sheet {
+      position: fixed; inset: 0; z-index: 35;
+      background: rgba(7, 8, 13, 0.90);
+      backdrop-filter: blur(14px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .eval-container {
+      max-width: 1020px; width: 100%; max-height: 92vh; overflow-y: auto;
+      background: #11131b;
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px; padding: 26px;
+      display: flex; flex-direction: column; gap: 16px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
+    }
+    .eval-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px;
+    }
+    .eval-header h2 { font-size: 1.55rem; letter-spacing: -0.02em; }
+    .eval-header h2.perfect { color: #34d399; }
+    .eval-header p { color: var(--text-secondary); font-size: 0.88rem; margin-top: 3px; }
+    .eval-actions { display: flex; gap: 10px; }
+
+    .eval-body {
+      display: grid; grid-template-columns: 270px 1fr; gap: 20px;
+      overflow: hidden; min-height: 0;
+    }
+    @media (max-width: 780px) { .eval-body { grid-template-columns: 1fr; overflow-y: auto; } }
+
+    .eval-map-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px; padding: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .eval-map-box canvas { border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); }
+    .legend-row {
+      display: flex; gap: 14px; font-size: 0.76rem; color: var(--text-secondary);
+    }
+    .dot-legend { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+
+    .photo-grid {
+      overflow-y: auto; padding-right: 4px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px;
+    }
+    .photo-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px; overflow: hidden;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .photo-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.28); }
+    .photo-card.found { border-color: rgba(16, 185, 129, 0.42); }
+    .photo-card.missed { border-color: rgba(225, 29, 72, 0.42); }
+
+    .photo-thumb-wrap { position: relative; aspect-ratio: 4 / 3; background: #090a0f; }
+    .photo-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-index {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(9, 10, 15, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff; font-weight: 700; font-size: 0.76rem;
+      padding: 3px 8px; border-radius: 999px;
+    }
+    .status-pill {
+      position: absolute; top: 8px; right: 8px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em;
+      padding: 3px 9px; border-radius: 999px; text-transform: uppercase;
+    }
+    .status-pill.found { background: rgba(16, 185, 129, 0.92); color: #052e16; }
+    .status-pill.missed { background: rgba(225, 29, 72, 0.92); color: #fff; }
+
+    .photo-meta { padding: 10px 12px; }
+    .photo-meta strong { display: block; font-size: 0.88rem; color: #fff; margin-bottom: 2px; }
+    .photo-meta span { display: block; font-size: 0.77rem; color: var(--text-secondary); }
+
+    /* Generierter Endoskopie-Befundbericht */
+    .report-box {
+      display: none;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      border-radius: 14px;
+      padding: 16px 20px;
+      max-height: 245px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .report-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 8px;
+    }
+    .report-header h3 {
+      font-size: 0.90rem; font-weight: 700; color: var(--accent-soft);
+      letter-spacing: 0.02em;
+    }
+    #eval-report-text {
+      font-size: 0.83rem; line-height: 1.56; color: #e2e8f0;
+      white-space: pre-line; user-select: text;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- MENÜBILDSCHIRM -->
+  <div id="menu-screen">
+    <div class="menu-panel">
+      <div class="menu-header">
+        <div>
+          <div class="brand-row">
+            <h1 class="brand-title">ColoView</h1>
+            <span class="brand-badge">3D · WebXR</span>
+          </div>
+          <p class="menu-lead">
+            Interaktive 3D-Visualisierung des Dickdarms für Desktop-Browser und Meta Quest.
+            Wähle einen Modus für die geführte Tour, freie Erkundung oder Polypenjagd.
+          </p>
+        </div>
+        <button class="icon-btn" id="btn-open-info">ℹ️ Info</button>
+      </div>
+
+      <div class="mode-grid">
+        <button class="mode-card" id="btn-mode-tour">
+          <div>
+            <div class="mode-card-top">
+              <div class="mode-icon">🎧</div>
+              <h3>Geführte Tour</h3>
+            </div>
+            <p>Automatische Kamerafahrt zu allen 9 Befund-Stationen mit sanfter Ausrichtung, Audio-Guide und Alltags-Größenvergleichen.</p>
+          </div>
+          <div class="mode-hint">Zur Orientierung →</div>
+        </button>
+
+        <button class="mode-card" id="btn-mode-free">
+          <div>
+            <div class="mode-card-top">
+              <div class="mode-icon">🧭</div>
+              <h3>Freie Bewegung</h3>
+            </div>
+            <p>Steuere das Koloskop selbst per Scrollrad, Tastatur, Quest-Thumbstick oder direkt über die anatomische Darmkarte.</p>
+          </div>
+          <div class="mode-hint">Alle Referenzbefunde frei ansteuern →</div>
+        </button>
+
+        <button class="mode-card" id="btn-mode-search">
+          <div>
+            <div class="mode-card-top">
+              <div class="mode-icon">🔍</div>
+              <h3>Polypenjagd</h3>
+            </div>
+            <p>Fahre durch den Darm und klicke (oder drücke am Quest-Controller), sobald du einen der zufällig platzierten Polypen entdeckst.</p>
+          </div>
+          <div class="mode-hint">Mit Foto-Auswertung und Darmkarte →</div>
+        </button>
+
+        <button class="mode-card" id="btn-mode-findings">
+          <div>
+            <div class="mode-card-top">
+              <div class="mode-icon">🩺</div>
+              <h3>Zufällige Pathologien</h3>
+            </div>
+            <p>Fahre frei durch den Darm mit zufälliger Sigmadivertikulose, Polypen, Polypenrasen sowie Rektum- oder stenosierendem Kolonkarzinom.</p>
+          </div>
+          <div class="mode-hint">Befundbericht mit Fotos →</div>
+        </button>
+      </div>
+
+      <div class="menu-toggles-grid">
+        <div class="texture-toggle-bar">
+          <div class="texture-toggle-info">
+            <strong>Echte Schleimhauttexturierung / Befundfotos</strong>
+            <span>Schaltet reale Endoskopie-Texturen und Befundfotos (GastroVision, CC BY 4.0) zu oder ab.</span>
+            <span class="texture-status" id="texture-status-badge">Stilisierte Darstellung aktiv</span>
+          </div>
+          <label class="switch" title="Echte Endoskopie-Texturierung ein- oder ausschalten">
+            <input type="checkbox" id="toggle-real-textures" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="texture-toggle-bar">
+          <div class="texture-toggle-info">
+            <strong>Audiokommentare</strong>
+            <span>Spielt bei aktivierter Option automatisch die erklärenden Sprachkommentare an den Stationen ab.</span>
+            <span class="texture-status" id="audio-status-badge">Audiokommentare ausgeschaltet</span>
+          </div>
+          <label class="switch" title="Audiokommentare ein- oder ausschalten">
+            <input type="checkbox" id="toggle-audio-guide" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="menu-footer">
+        <span id="engine-badge">Initialisiere Rechenkern...</span>
+        <span>Desktop (Maus/Tastatur) und Meta Quest (WebXR)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO-DIALOG -->
+  <div id="info-modal">
+    <div class="info-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2>Info</h2>
+        <button class="icon-btn" id="btn-close-info">✕ Schließen</button>
+      </div>
+
+      <div class="info-section">
+        <h4>Herkunft der 3D-, Textur- und Kartendaten</h4>
+        <p>
+          Die dreidimensionale Darmgeometrie sowie sämtliche pathologischen Modelle werden vollständig
+          prozedural generiert. Es erfolgt kein Zugriff auf externe Server oder CDNs. Alle Bibliotheken und
+          Dateien liegen lokal auf diesem Server.
+        </p>
+        <p style="margin-top:8px;">
+          <strong>Optionale echte Endoskopie-Texturen und Befundfotos:</strong> Bei aktivierter
+          Texturierung nutzt ColoView lokal aufbereitete, anonymisierte Aufnahmen aus dem
+          Open-Access-Datensatz <em>GastroVision</em> (Jha, D. et al., Bærum Hospital Norwegen und
+          Karolinska University Hospital Schweden; Repository: <code>osf.io/84e7f</code>,
+          Lizenz: <strong>CC BY 4.0</strong>).
+        </p>
+        <p style="margin-top:8px;">
+          <strong>Anatomische Übersichtskarte:</strong> Adaptiert nach einer gemeinfreien Zeichnung aus
+          <em>Henry Gray: Anatomy of the Human Body (1918, Plate 1085, Public Domain)</em>.
+        </p>
+      </div>
+
+      <div class="info-section">
+        <h4>Lizenz</h4>
+        <p>
+          Diese Software steht unter der
+          <a href="https://polyformproject.org/licenses/noncommercial/1.0.0/" target="_blank" rel="noopener noreferrer" class="info-link">PolyForm Noncommercial License 1.0.0</a>.
+          Sie darf von allen jederzeit für nicht-kommerzielle Zwecke (z. B. Forschung, Lehre und Schulungszwecke)
+          frei verwendet, kopiert und angepasst werden. Der kommerzielle Einsatz ist strikt untersagt
+          (insbesondere Verkauf, kostenpflichtige Bereitstellung oder Nutzung im Rahmen kommerzieller Beratungs- und Dienstleistungen).
+        </p>
+      </div>
+
+      <div class="info-section" style="margin-bottom:0;">
+        <h4>Verantwortlich</h4>
+        <div class="imprint-card">
+          <div>Dieses Tool wurde gebaut und zur Verfügung gestellt von</div>
+          <div>abdominalsurgery.com</div>
+          <div>c/o Bruns, Dalbekstieg 13, 21029 Börnsen</div>
+          <div id="email-reveal-area">
+            <button class="icon-btn" id="btn-reveal-email" type="button">✉️ Kontakt</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="pill">
+        <button class="tool-btn" id="btn-open-menu" style="font-weight:600;">☰ Menü</button>
+        <span id="segment-label" style="color:var(--text-secondary);">Rektum</span>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <span id="score-label">Stationen: 0 / 9</span>
+      </div>
+      <div class="pill" id="hud-mode-pill">
+        <span id="hud-mode-name" style="color:var(--accent-soft); font-weight:600;">Geführte Tour</span>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <div id="minimap-container">
+      <div class="minimap-header">
+        <span>Darmkarte</span>
+        <span id="minimap-cm">0 cm</span>
+      </div>
+      <canvas id="colon-minimap" width="224" height="224" title="Klicke auf einen Abschnitt"></canvas>
+      <div class="minimap-credit">Vorlage: H. Gray, Anatomy (1918, Public Domain)</div>
+    </div>
+
+    <!-- Einführungs-Infotafel zu Beginn der Geführten Tour -->
+    <div id="tour-intro-card">
+      <div class="tag">Geführte Tour · Überblick</div>
+      <h2>Der menschliche Dickdarm (Kolon)</h2>
+      <div class="intro-facts">
+        <div class="intro-fact-item">
+          <strong>Aufgabe im Verdauungssystem</strong>
+          <p>Der Dickdarm entzieht dem unverdaulichen Nahrungsbrei Wasser und Elektrolyte, dickt den Darminhalt ein und beherbergt die natürliche Darmflora (Mikrobiom).</p>
+        </div>
+        <div class="intro-fact-item">
+          <strong>Länge und Untersuchungsstrecke</strong>
+          <p>Insgesamt misst der Dickdarm etwa 1,2 bis 1,5 Meter. In dieser virtuellen Darmspiegelung folgen wir dem Weg vom Darmausgang rund 120 cm weit bis in den letzten Abschnitt des Dünndarms.</p>
+        </div>
+        <div class="intro-fact-item">
+          <strong>Anatomische Abschnitte (vom Ausgang zum Dünndarm)</strong>
+          <p>Mastdarm (Rektum) → S-Darm (Sigma) → absteigender Dickdarm (Colon descendens) → querer Dickdarm (Colon transversum) → aufsteigender Dickdarm (Colon ascendens) → Blinddarm (Zökum) mit Übergang ins terminale Ileum.</p>
+        </div>
+      </div>
+      <button type="button" id="btn-start-guided-tour">▶ Tour starten</button>
+    </div>
+
+    <!-- Befund-Infokarte (Tour und Freie Bewegung) -->
+    <div id="info-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div class="tag" id="card-segment" style="margin-bottom:0;">Darmabschnitt</div>
+        <button type="button" id="mobile-card-toggle" aria-expanded="false">▼ Info</button>
+      </div>
+      <h2 id="card-title" style="margin-top:3px;">Titel</h2>
+      <div class="sub" id="card-sub">Untertitel</div>
+      <div id="card-photo-wrap">
+        <img id="card-photo" alt="Endoskopisches Referenzfoto" />
+        <div id="card-photo-caption">Klinisches Referenzfoto · GastroVision (CC BY 4.0)</div>
+      </div>
+      <div class="size-box" id="card-size">Größenvergleich</div>
+      <p class="desc" id="card-desc">Beschreibung</p>
+      <div class="card-actions">
+        <button class="action-btn" id="btn-focus-finding" title="Kamera wieder auf diesen Befund ausrichten">🎯 Zentrieren</button>
+        <button class="action-btn primary" id="btn-next-station">Weiter →</button>
+      </div>
+    </div>
+
+    <!-- Steuerung für Freie Bewegung und Tour -->
+    <div class="toolbar" id="nav-toolbar">
+      <button class="tool-btn" id="btn-step-back">◀ Zurück (S)</button>
+      <button class="tool-btn" id="btn-reset-view">⊙ Geradeaus</button>
+      <button class="tool-btn" id="btn-step-fwd">Vor ▶ (W)</button>
+    </div>
+
+    <!-- Aktionsleiste für Polypenjagd und Auffälligkeiten finden -->
+    <div id="search-banner">
+      <span id="search-banner-hint">Befund entdeckt? <strong>Klicken</strong> oder <strong>Trigger</strong></span>
+      <button class="tool-btn" id="btn-search-back" style="display:none;">◀ Zurück</button>
+      <button class="tool-btn" id="btn-search-pause">⏸ Pause</button>
+      <button class="tool-btn" id="btn-search-center" style="display:none;">⊙ Geradeaus</button>
+      <button class="tool-btn" id="btn-search-fwd" style="display:none;">Vor ▶</button>
+      <button class="tool-btn primary" id="btn-finish-search">Auswertung</button>
+    </div>
+  </div>
+
+  <!-- AUSWERTUNGS-SHEET DER POLYPENSUCHE -->
+  <div id="eval-sheet">
+    <div class="eval-container">
+      <div class="eval-header">
+        <div>
+          <h2 id="eval-headline">Auswertung</h2>
+          <p id="eval-subline">Reihenfolge der Polypen vom Rektum bis ins terminale Ileum mit Zuordnung auf der Darmkarte.</p>
+        </div>
+        <div class="eval-actions">
+          <button class="icon-btn" id="btn-eval-retry">↻ Neue Polypensuche</button>
+          <button class="icon-btn" id="btn-eval-menu">☰ Zum Menü</button>
+        </div>
+      </div>
+
+      <div class="eval-body">
+        <div class="eval-map-box">
+          <strong style="font-size:0.84rem; color:#e2e8f0;">Zuordnung auf der Darmkarte</strong>
+          <canvas id="eval-minimap" width="240" height="240"></canvas>
+          <div class="legend-row">
+            <span><i class="dot-legend" style="background:#10b981;"></i>Erkannt</span>
+            <span><i class="dot-legend" style="background:#e11d48;"></i>Übersehen</span>
+          </div>
+        </div>
+        <div class="photo-grid" id="eval-photo-grid"></div>
+      </div>
+
+      <div class="report-box" id="eval-report-box">
+        <div class="report-header">
+          <h3>📋 Koloskopie-Befundbericht</h3>
+          <button class="icon-btn" id="btn-copy-report" type="button">📋 Befund kopieren</button>
+        </div>
+        <div id="eval-report-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/examples/jsm/": "./vendor/three/jsm/"
+      }
+    }
+  </script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        if (!window.__coloviewBooted) {
+          const badge = document.getElementById('engine-badge');
+          if (badge) {
+            badge.style.color = '#fda4af';
+            badge.textContent = 'Skript-Fehler: ./src/main.js oder ./src/wasmBridge.js konnte nicht geladen werden (Dateinamen und Ordner prüfen).';
+          }
+        }
+      }, 1800);
+    });
+  </script>
+  <script type="module" src="./src/main.js?v=27"></script>
+</body>
+</html>
