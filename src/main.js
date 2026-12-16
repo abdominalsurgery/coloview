@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { VRButton } from 'three/examples/jsm/webxr/VRButton.js';
-import { loadColonCore, setBridgeLocale, segmentNameForT } from './wasmBridge.js?v=31';
-import { AudioGuide } from './audioGuide.js?v=31';
-import { createMucosaMaterialSet } from './mucosaMaterial.js?v=31';
-import { ColonMinimap } from './colonMinimap.js?v=31';
-import { UI_STRINGS, getInitialLanguage, saveLanguagePreference } from './i18n.js?v=31';
+import { loadColonCore, setBridgeLocale, segmentNameForT, getTeachingMetadata } from './wasmBridge.js?v=32';
+import { AudioGuide } from './audioGuide.js?v=32';
+import { createMucosaMaterialSet } from './mucosaMaterial.js?v=32';
+import { ColonMinimap } from './colonMinimap.js?v=32';
+import { UI_STRINGS, getInitialLanguage, saveLanguagePreference } from './i18n.js?v=32';
 
 function cmForT(t) {
   return Math.round(Math.max(0, Math.min(1, t)) * 122);
@@ -66,7 +66,9 @@ const VR_MENU_BUTTONS = [
   { id: 'mode_findings', x: 490, y: 266, w: 434, h: 126, primary: false },
   { id: 'toggle_tex',    x: 36,  y: 416, w: 286, h: 76,  primary: false },
   { id: 'toggle_panels', x: 337, y: 416, w: 286, h: 76,  primary: false },
-  { id: 'toggle_audio',  x: 638, y: 416, w: 286, h: 76,  primary: true }
+  { id: 'toggle_audio',  x: 638, y: 416, w: 286, h: 76,  primary: true },
+  { id: 'lang_de',       x: 786, y: 28,  w: 66,  h: 44,  primary: false },
+  { id: 'lang_en',       x: 858, y: 28,  w: 66,  h: 44,  primary: false }
 ];
 let hoveredVrMenuButtonId = null;
 
@@ -87,13 +89,14 @@ const VR_NAV_W = 1140;
 const VR_NAV_H = 152;
 const VR_SPEED_SLIDER = { id: 'speed_slider', x: 24, y: 14, w: 1092, h: 48, trackX: 255, trackW: 735 };
 const VR_NAV_BUTTONS = [
-  { id: 'back',   x: 24,  y: 76, w: 136, h: 58, primary: false },
-  { id: 'pause',  x: 170, y: 76, w: 148, h: 58, primary: false },
-  { id: 'reset',  x: 328, y: 76, w: 164, h: 58, primary: false },
-  { id: 'fwd',    x: 502, y: 76, w: 132, h: 58, primary: false },
-  { id: 'panels', x: 644, y: 76, w: 164, h: 58, primary: false },
-  { id: 'report', x: 818, y: 76, w: 166, h: 58, primary: true },
-  { id: 'menu',   x: 994, y: 76, w: 122, h: 58, primary: false }
+  { id: 'back',   x: 20,  y: 76, w: 126, h: 58, primary: false },
+  { id: 'pause',  x: 154, y: 76, w: 136, h: 58, primary: false },
+  { id: 'reset',  x: 298, y: 76, w: 148, h: 58, primary: false },
+  { id: 'fwd',    x: 454, y: 76, w: 122, h: 58, primary: false },
+  { id: 'panels', x: 584, y: 76, w: 154, h: 58, primary: false },
+  { id: 'lang',   x: 746, y: 76, w: 94,  h: 58, primary: false },
+  { id: 'report', x: 848, y: 76, w: 154, h: 58, primary: true },
+  { id: 'menu',   x: 1010, y: 76, w: 110, h: 58, primary: false }
 ];
 let hoveredVrNavButtonId = null;
 
@@ -288,8 +291,19 @@ function applyLanguage(lang) {
   }
 
   if (renderer?.xr?.isPresenting) {
-    if (!appMode) updateVrMenuPanel(false);
-    else updateVrNavBar(false);
+    if (!appMode) {
+      updateVrMenuPanel(false);
+    } else {
+      if (tourIntroActive) {
+        updateVrTourIntroPanel(false);
+      } else if (currentStation) {
+        updateVrSpatialPanel(currentStation, false);
+      }
+      if (vrEvalBoardMesh?.visible) {
+        updateVrEvalBoard(false);
+      }
+      updateVrNavBar(false);
+    }
   }
 }
 
@@ -596,8 +610,39 @@ function updateVrMenuPanel(reposition = false) {
   ctx.textBaseline = 'alphabetic';
   ctx.fillText(tStr().vrMenuTitle, 36, 56);
 
+  // Dezenter Sprachschalter DE | EN oben rechts auf dem VR-Hauptmenü
+  drawRoundedRect(ctx, 780, 23, 150, 54, 14);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  for (const langBtn of VR_MENU_BUTTONS.slice(7, 9)) {
+    const isDe = langBtn.id === 'lang_de';
+    const isActive = (isDe && currentLang === 'de') || (!isDe && currentLang === 'en');
+    const isHov = hoveredVrMenuButtonId === langBtn.id;
+    drawRoundedRect(ctx, langBtn.x, langBtn.y, langBtn.w, langBtn.h, 10);
+    ctx.fillStyle = isActive
+      ? 'rgba(225, 29, 72, 0.34)'
+      : (isHov ? 'rgba(255, 255, 255, 0.14)' : 'transparent');
+    ctx.fill();
+    if (isHov || isActive) {
+      ctx.strokeStyle = isHov ? '#ffd166' : '#fb7185';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.fillStyle = isActive ? '#fda4af' : '#cbd5e1';
+    ctx.font = 'bold 21px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(isDe ? 'DE' : 'EN', langBtn.x + langBtn.w * 0.5, langBtn.y + langBtn.h * 0.5 + 1);
+  }
+
   ctx.fillStyle = '#94a3b8';
   ctx.font = '20px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
   ctx.fillText(tStr().vrMenuHint, 36, 90);
 
   const cards = [
@@ -812,6 +857,7 @@ function updateVrNavBar(reposition = false) {
     reset: tStr().vrNavReset,
     fwd: tStr().vrNavFwd,
     panels: vrInfoPanelsEnabled ? tStr().vrPanelsOn : tStr().vrPanelsOff,
+    lang: currentLang === 'en' ? '🌐 EN' : '🌐 DE',
     report: isFindingsMode() ? tStr().vrNavReport : tStr().vrNavEval,
     menu: tStr().vrNavMenu
   };
@@ -1368,6 +1414,12 @@ function handleVrMenuButtonClick(buttonId) {
       el.dispatchEvent(new Event('change'));
     }
     updateVrMenuPanel(false);
+  } else if (buttonId === 'lang_de') {
+    applyLanguage('de');
+    updateVrMenuPanel(false);
+  } else if (buttonId === 'lang_en') {
+    applyLanguage('en');
+    updateVrMenuPanel(false);
   }
 }
 
@@ -1399,6 +1451,8 @@ function handleVrNavButtonClick(buttonId) {
       updateVrSpatialPanel(currentStation, true);
     }
     updateVrNavBar(false);
+  } else if (buttonId === 'lang') {
+    applyLanguage(currentLang === 'en' ? 'de' : 'en');
   } else if (buttonId === 'report') {
     if (isSearchMode() || isFindingsMode()) {
       finishSearchAndShowEvaluation();
@@ -2228,6 +2282,11 @@ function finishSearchAndShowEvaluation() {
 }
 
 function openStationCard(station) {
+  const localizedMeta = station?.id ? getTeachingMetadata(station.id) : null;
+  if (localizedMeta) {
+    station = { ...station, ...localizedMeta };
+    currentStation = station;
+  }
   const card = document.getElementById('info-card');
   card.style.display = 'block';
   card.classList.remove('mobile-expanded');
