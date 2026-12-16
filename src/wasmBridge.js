@@ -245,7 +245,12 @@ const TEACHING_METADATA_BY_LOCALE = {
   ]
 };
 
-export const TEACHING_METADATA = TEACHING_METADATA_BY_LOCALE.de;
+export const TEACHING_METADATA = TEACHING_METADATA_BY_LOCALE.de.map((item) => ({ ...item }));
+
+export function getTeachingMetadata(id) {
+  const list = TEACHING_METADATA_BY_LOCALE[activeLocale] || TEACHING_METADATA_BY_LOCALE.de;
+  return list.find((m) => m.id === id) || null;
+}
 
 export function setBridgeLocale(lang) {
   activeLocale = lang === 'en' ? 'en' : 'de';
@@ -477,7 +482,7 @@ function createWasmWrapper(mod) {
       if (isDynamic) {
         list.push(formatDynamicAnchor(id, t, sizeMm, morphType, categoryCode, worldPos, inwardNormal));
       } else {
-        const meta = TEACHING_METADATA.find((m) => m.id === id);
+        const meta = getTeachingMetadata(id) || TEACHING_METADATA.find((m) => m.id === id);
         list.push({
           ...meta,
           t,
@@ -1074,7 +1079,7 @@ function createJsFallbackCore() {
       [9, 0.955,  0.00,  0.0]
     ];
     anchors = anchorSpecs.map(([id, t, th, sizeMm]) => {
-      const meta = TEACHING_METADATA.find((m) => m.id === id);
+      const meta = getTeachingMetadata(id) || TEACHING_METADATA.find((m) => m.id === id);
       if (id === 9) {
         const endFrame = centerline[Math.round(0.985 * (RINGS - 1))];
         return { ...meta, t, heightCm: cmForT(t), sizeMm, worldPos: endFrame.pos, inwardNormal: mul(endFrame.tangent, -1) };

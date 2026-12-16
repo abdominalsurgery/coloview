@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { VRButton } from 'three/examples/jsm/webxr/VRButton.js';
-import { loadColonCore, setBridgeLocale, segmentNameForT } from './wasmBridge.js?v=29';
-import { AudioGuide } from './audioGuide.js?v=29';
-import { createMucosaMaterialSet } from './mucosaMaterial.js?v=29';
-import { ColonMinimap } from './colonMinimap.js?v=29';
-import { UI_STRINGS, getInitialLanguage, saveLanguagePreference } from './i18n.js?v=29';
+import { loadColonCore, setBridgeLocale, segmentNameForT } from './wasmBridge.js?v=31';
+import { AudioGuide } from './audioGuide.js?v=31';
+import { createMucosaMaterialSet } from './mucosaMaterial.js?v=31';
+import { ColonMinimap } from './colonMinimap.js?v=31';
+import { UI_STRINGS, getInitialLanguage, saveLanguagePreference } from './i18n.js?v=31';
 
 function cmForT(t) {
   return Math.round(Math.max(0, Math.min(1, t)) * 122);
@@ -302,10 +302,10 @@ async function init() {
   const toggleEl = document.getElementById('toggle-real-textures');
   if (toggleEl) toggleEl.checked = savedRealTex;
 
-  const savedAudio = localStorage.getItem('coloview_audio_enabled') === '1';
   const toggleAudioEl = document.getElementById('toggle-audio-guide');
-  if (toggleAudioEl) toggleAudioEl.checked = savedAudio;
-  audioGuide.setEnabled(savedAudio);
+  if (toggleAudioEl) toggleAudioEl.checked = false;
+  audioGuide.setEnabled(false);
+  try { localStorage.setItem('coloview_audio_enabled', '0'); } catch {}
   updateAudioToggleStatus();
 
   // 2. Rechenkern und 3D-Szene initialisieren

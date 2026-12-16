@@ -1,5 +1,7 @@
 # ColoView · 3D & WebXR Colonoscopy Simulator (DE / EN)
 
+[![DOI](https://zenodo.org/badge/github/1497815432.svg)](https://doi.org/10.5281/zenodo.25286892)
+
 *Sprache / Language:* **Deutsch** · [**English**](#english-documentation)
 
 ## Deutsch
