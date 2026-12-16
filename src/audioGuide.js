@@ -1,3 +1,24 @@
+const EN_AUDIO_MAP = {
+  './audio/tour_intro.mp3': './audio/en/tour_intro.mp3',
+  './audio/station_1_rektumkarzinom.mp3': './audio/en/station_1_rectal_carcinoma.mp3',
+  './audio/station_1_gesund.mp3': './audio/en/station_1_normal_mucosa.mp3',
+  './audio/station_2_divertikel.mp3': './audio/en/station_2_diverticula.mp3',
+  './audio/station_3_hyperplastisch.mp3': './audio/en/station_3_hyperplastic_polyp.mp3',
+  './audio/station_7_polypenrasen.mp3': './audio/en/station_7_polyp_carpet.mp3',
+  './audio/station_4_gestielt.mp3': './audio/en/station_4_pedunculated_polyp.mp3',
+  './audio/station_5_karzinom.mp3': './audio/en/station_5_colon_carcinoma.mp3',
+  './audio/station_8_stenosekarzinom.mp3': './audio/en/station_8_stenosing_carcinoma.mp3',
+  './audio/station_6_ileum.mp3': './audio/en/station_6_terminal_ileum.mp3'
+};
+
+export function resolveAudioFileForLang(audioFile, lang = 'de') {
+  if (!audioFile) return null;
+  if (lang === 'en') {
+    return EN_AUDIO_MAP[audioFile] || audioFile.replace('./audio/', './audio/en/');
+  }
+  return audioFile;
+}
+
 export class AudioGuide {
   constructor() {
     this.audio = new Audio();
@@ -26,10 +47,11 @@ export class AudioGuide {
     }
   }
 
-  async playFile(audioFile) {
+  async playFile(audioFile, lang = 'de') {
     this.stop();
-    if (!this.enabled || !audioFile) return;
-    this.audio.src = audioFile;
+    const resolved = resolveAudioFileForLang(audioFile, lang);
+    if (!this.enabled || !resolved) return;
+    this.audio.src = resolved;
     try {
       await this.audio.play();
     } catch {
@@ -38,12 +60,16 @@ export class AudioGuide {
     }
   }
 
-  async playStation(station) {
+  async playIntro(lang = 'de') {
+    await this.playFile('./audio/tour_intro.mp3', lang);
+  }
+
+  async playStation(station, lang = 'de') {
     if (!station?.audioFile) {
       this.stop();
       return;
     }
-    await this.playFile(station.audioFile);
+    await this.playFile(station.audioFile, lang);
   }
 
   stop() {

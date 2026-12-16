@@ -1,10 +1,32 @@
 // Adaptierte anatomische Übersichtskarte nach Henry Gray, "Anatomy of the Human Body" (1918, Plate 1085, Public Domain)
+const MINIMAP_LABELS = {
+  de: {
+    transverse: 'Transversum',
+    ascending: 'Ascendens',
+    cecum: 'Zökum',
+    ileum: 'Ileum',
+    descending: 'Descendens',
+    sigmoid: 'Sigma',
+    rectum: 'Rektum'
+  },
+  en: {
+    transverse: 'Transverse',
+    ascending: 'Ascending',
+    cecum: 'Cecum',
+    ileum: 'Ileum',
+    descending: 'Descending',
+    sigmoid: 'Sigmoid',
+    rectum: 'Rectum'
+  }
+};
+
 export class ColonMinimap {
-  constructor(canvas, anchors, onSelectT) {
+  constructor(canvas, anchors, onSelectT, lang = 'de') {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.anchors = anchors || [];
     this.onSelectT = onSelectT;
+    this.lang = lang === 'en' ? 'en' : 'de';
 
     this.pathPoints = [
       { t: 0.00, x: 0.50, y: 0.90 }, // Rektum distal
@@ -32,6 +54,11 @@ export class ColonMinimap {
 
   setAnchors(anchors) {
     this.anchors = anchors || [];
+  }
+
+  setLocale(lang) {
+    this.lang = lang === 'en' ? 'en' : 'de';
+    this.bgLayer = this.prerenderEngravingBackground();
   }
 
   sampleMapPoint(t) {
@@ -171,16 +198,17 @@ export class ColonMinimap {
     ctx.restore();
 
     // Abschnittsbeschriftungen
+    const lbl = MINIMAP_LABELS[this.lang] || MINIMAP_LABELS.de;
     ctx.fillStyle = 'rgba(203, 213, 225, 0.68)';
     ctx.font = '600 10px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Transversum', w * 0.52, h * 0.18);
-    ctx.fillText('Ascendens', w * 0.12, h * 0.48);
-    ctx.fillText('Zökum', w * 0.14, h * 0.72);
-    ctx.fillText('Ileum', w * 0.41, h * 0.61);
-    ctx.fillText('Descendens', w * 0.90, h * 0.44);
-    ctx.fillText('Sigma', w * 0.86, h * 0.77);
-    ctx.fillText('Rektum', w * 0.50, h * 0.97);
+    ctx.fillText(lbl.transverse, w * 0.52, h * 0.18);
+    ctx.fillText(lbl.ascending, w * 0.12, h * 0.48);
+    ctx.fillText(lbl.cecum, w * 0.14, h * 0.72);
+    ctx.fillText(lbl.ileum, w * 0.41, h * 0.61);
+    ctx.fillText(lbl.descending, w * 0.90, h * 0.44);
+    ctx.fillText(lbl.sigmoid, w * 0.86, h * 0.77);
+    ctx.fillText(lbl.rectum, w * 0.50, h * 0.97);
 
     return off;
   }

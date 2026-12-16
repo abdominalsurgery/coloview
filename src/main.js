@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { VRButton } from 'three/examples/jsm/webxr/VRButton.js';
-import { loadColonCore } from './wasmBridge.js?v=27';
-import { AudioGuide } from './audioGuide.js?v=27';
-import { createMucosaMaterialSet } from './mucosaMaterial.js?v=27';
-import { ColonMinimap } from './colonMinimap.js?v=27';
+import { loadColonCore, setBridgeLocale, segmentNameForT } from './wasmBridge.js?v=29';
+import { AudioGuide } from './audioGuide.js?v=29';
+import { createMucosaMaterialSet } from './mucosaMaterial.js?v=29';
+import { ColonMinimap } from './colonMinimap.js?v=29';
+import { UI_STRINGS, getInitialLanguage, saveLanguagePreference } from './i18n.js?v=29';
 
 function cmForT(t) {
   return Math.round(Math.max(0, Math.min(1, t)) * 122);
@@ -20,6 +21,9 @@ let minimap, evalMinimap;
 let appMode = null;
 const isSearchMode = () => appMode === 'search';
 const isFindingsMode = () => appMode === 'findings';
+let currentLang = getInitialLanguage();
+const tStr = () => UI_STRINGS[currentLang] || UI_STRINGS.de;
+setBridgeLocale(currentLang);
 let splineT = 0.03;
 let targetT = 0.03;
 let movementPaused = false;
@@ -127,9 +131,172 @@ function revealEncryptedContact(container) {
 let initReadyPromise = null;
 let initErrorMessage = null;
 
+
+function applyLanguage(lang) {
+  currentLang = saveLanguagePreference(lang);
+  setBridgeLocale(currentLang);
+  document.documentElement.lang = currentLang;
+
+  const s = tStr();
+  document.title = s.pageTitle;
+
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el && typeof val === 'string') el.textContent = val;
+  };
+  const setHtml = (id, val) => {
+    const el = document.getElementById(id);
+    if (el && typeof val === 'string') el.innerHTML = val;
+  };
+
+  setText('brand-badge-text', s.brandBadge);
+  setText('menu-lead-text', s.menuLead);
+  setText('btn-open-info', s.infoBtn);
+
+  setText('mode-tour-title', s.modeTourTitle);
+  setText('mode-tour-desc', s.modeTourDesc);
+  setText('mode-tour-hint', s.modeTourHint);
+
+  setText('mode-free-title', s.modeFreeTitle);
+  setText('mode-free-desc', s.modeFreeDesc);
+  setText('mode-free-hint', s.modeFreeHint);
+
+  setText('mode-search-title', s.modeSearchTitle);
+  setText('mode-search-desc', s.modeSearchDesc);
+  setText('mode-search-hint', s.modeSearchHint);
+
+  setText('mode-findings-title', s.modeFindingsTitle);
+  setText('mode-findings-desc', s.modeFindingsDesc);
+  setText('mode-findings-hint', s.modeFindingsHint);
+
+  setText('tex-toggle-title', s.texToggleTitle);
+  setText('tex-toggle-desc', s.texToggleDesc);
+  const texSwitch = document.getElementById('toggle-real-textures')?.closest('label.switch');
+  if (texSwitch) texSwitch.title = s.texToggleAria;
+
+  setText('audio-toggle-title', s.audioToggleTitle);
+  setText('audio-toggle-desc', s.audioToggleDesc);
+  const audioSwitch = document.getElementById('toggle-audio-guide')?.closest('label.switch');
+  if (audioSwitch) audioSwitch.title = s.audioToggleAria;
+
+  setText('platform-hint-text', s.platformHint);
+
+  setText('info-modal-title', s.modalTitle);
+  setText('btn-close-info', s.closeBtn);
+  setText('data-origin-title', s.dataOriginTitle);
+  setText('data-origin-p1', s.dataOriginP1);
+  setText('data-origin-p2-prefix', s.dataOriginP2Prefix);
+  setText('data-origin-p2-body', s.dataOriginP2Body);
+  setText('data-origin-p3-prefix', s.dataOriginP3Prefix);
+  setText('data-origin-p3-body', s.dataOriginP3Body);
+  setText('license-title', s.licenseTitle);
+  setText('license-body', s.licenseBody);
+  setText('responsible-title', s.responsibleTitle);
+  setText('imprint-line-1', s.imprintLine1);
+  setText('imprint-line-2', s.imprintLine2);
+  setText('imprint-line-3', s.imprintLine3);
+  const revealBtn = document.getElementById('btn-reveal-email');
+  if (revealBtn) revealBtn.textContent = s.contactBtn;
+
+  setText('btn-open-menu', s.menuBtn);
+  setText('minimap-title-text', s.minimapTitle);
+  const mapCanvas = document.getElementById('colon-minimap');
+  if (mapCanvas) mapCanvas.title = s.minimapTooltip;
+  setText('minimap-credit-text', s.minimapCredit);
+
+  setText('intro-tag-text', s.introTag);
+  setText('intro-title-text', s.introTitle);
+  setText('intro-fact1-title', s.introFact1Title);
+  setText('intro-fact1-body', s.introFact1Body);
+  setText('intro-fact2-title', s.introFact2Title);
+  setText('intro-fact2-body', s.introFact2Body);
+  setText('intro-fact3-title', s.introFact3Title);
+  setText('intro-fact3-body', s.introFact3Body);
+  setText('btn-start-guided-tour', s.startTourBtn);
+
+  setText('card-photo-caption', s.cardPhotoCaption);
+  const focusBtn = document.getElementById('btn-focus-finding');
+  if (focusBtn) {
+    focusBtn.textContent = s.centerBtn;
+    focusBtn.title = s.centerBtnTitle;
+  }
+  setText('btn-next-station', s.nextStationBtn);
+
+  setText('btn-step-back', s.stepBackBtn);
+  setText('btn-reset-view', s.resetViewBtn);
+  setText('btn-step-fwd', s.stepFwdBtn);
+  setText('btn-search-back', s.searchBackBtn);
+  setText('btn-search-center', s.resetViewBtn);
+  setText('btn-search-fwd', s.searchFwdBtn);
+
+  const pauseBtn = document.getElementById('btn-search-pause');
+  if (pauseBtn) {
+    pauseBtn.textContent = movementPaused ? s.searchResumeBtn : s.searchPauseBtn;
+  }
+  setText('btn-finish-search', isFindingsMode() ? s.findingsReportBtn : s.searchEvalBtn);
+  setHtml('search-banner-hint', isFindingsMode() ? s.findingsBannerHint : s.searchBannerHint);
+
+  setText('eval-map-heading', s.evalMapHeading);
+  setText('legend-found-text', s.legendFound);
+  setText('legend-missed-text', s.legendMissed);
+  setText('report-heading-text', s.reportHeading);
+  setText('btn-copy-report', s.copyReportBtn);
+  setText('btn-eval-menu', s.evalMenuBtn);
+
+  const btnDe = document.getElementById('btn-lang-de');
+  const btnEn = document.getElementById('btn-lang-en');
+  if (btnDe) btnDe.classList.toggle('active', currentLang === 'de');
+  if (btnEn) btnEn.classList.toggle('active', currentLang === 'en');
+
+  updateTextureToggleStatus();
+  updateAudioToggleStatus();
+
+  if (minimap) minimap.setLocale(currentLang);
+  if (evalMinimap) evalMinimap.setLocale(currentLang);
+
+  if (core) {
+    document.getElementById('engine-badge').textContent = s.engineReady(core.backend);
+    if (appMode === 'tour' || appMode === 'free') {
+      document.getElementById('hud-mode-name').textContent =
+        appMode === 'tour' ? s.modeTourTitle : s.modeFreeTitle;
+      document.getElementById('score-label').textContent =
+        s.stationsCount(discoveredIds.size, core.anchors.length);
+    } else if (isSearchMode() || isFindingsMode()) {
+      document.getElementById('hud-mode-name').textContent =
+        isFindingsMode() ? s.modeFindingsTitle : s.modeSearchTitle;
+      document.getElementById('score-label').textContent = isFindingsMode()
+        ? s.freeInvestigation
+        : s.spottedCount(discoveredIds.size, core.anchors.length);
+    }
+    if (appMode === 'tour' || appMode === 'free') {
+      core.buildTeachingMode();
+      if (minimap) {
+        minimap.setLocale(currentLang);
+        minimap.setAnchors(core.anchors);
+      }
+    }
+    if (currentStation) {
+      const updatedStation =
+        core.anchors?.find((m) => m.id === currentStation.id || m.key === currentStation.key) ||
+        currentStation;
+      currentStation = updatedStation;
+      openStationCard(updatedStation);
+    }
+    if (searchCompleted) {
+      finishSearchAndShowEvaluation();
+    }
+  }
+
+  if (renderer?.xr?.isPresenting) {
+    if (!appMode) updateVrMenuPanel(false);
+    else updateVrNavBar(false);
+  }
+}
+
 async function init() {
   // 1. UI-Buttons und Schalter SOFORT aktivieren (noch bevor WASM/WebGL geladen ist)
   setupUiEvents();
+  applyLanguage(currentLang);
 
   const savedRealTex = localStorage.getItem('coloview_real_textures') === '1';
   const toggleEl = document.getElementById('toggle-real-textures');
@@ -143,7 +310,7 @@ async function init() {
 
   // 2. Rechenkern und 3D-Szene initialisieren
   core = await loadColonCore();
-  document.getElementById('engine-badge').textContent = `Rechenkern: ${core.backend} · WebXR bereit`;
+  document.getElementById('engine-badge').textContent = tStr().engineReady(core.backend);
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0c080c);
@@ -288,17 +455,17 @@ function updateTextureToggleStatus() {
 
   if (!enabled) {
     badgeEl.textContent = realTexturesLoadedInfo.available
-      ? 'Stilisierte Darstellung aktiv (GastroVision-Texturen bereit)'
-      : 'Stilisierte Darstellung aktiv';
+      ? tStr().texStatusOffReady
+      : tStr().texStatusOff;
     return;
   }
 
   if (realTexturesLoadedInfo.available) {
     badgeEl.classList.add('ready');
-    badgeEl.textContent = `Aktiv · Schleimhaut-, ${realTexturesLoadedInfo.pathologyTexCount || 3} Pathologie-Texturen und ${realTexturesLoadedInfo.photoCount} Fotos geladen`;
+    badgeEl.textContent = tStr().texStatusOnReady(realTexturesLoadedInfo.pathologyTexCount || 3, realTexturesLoadedInfo.photoCount);
   } else {
     badgeEl.classList.add('missing');
-    badgeEl.textContent = 'Aktiviert, aber noch keine Dateien in ./textures/ (bitte fetch_textures.bat ausführen)';
+    badgeEl.textContent = tStr().texStatusOnMissing;
   }
 }
 
@@ -311,9 +478,9 @@ function updateAudioToggleStatus() {
   badgeEl.classList.remove('ready');
   if (enabled) {
     badgeEl.classList.add('ready');
-    badgeEl.textContent = 'Audiokommentare eingeschaltet';
+    badgeEl.textContent = tStr().audioStatusOn;
   } else {
-    badgeEl.textContent = 'Audiokommentare ausgeschaltet';
+    badgeEl.textContent = tStr().audioStatusOff;
   }
 }
 
@@ -329,7 +496,7 @@ function setupMinimap() {
   vrMinimapTex = new THREE.CanvasTexture(mapCanvas);
 
   const evalCanvas = document.getElementById('eval-minimap');
-  evalMinimap = new ColonMinimap(evalCanvas, [], null);
+  evalMinimap = new ColonMinimap(evalCanvas, [], null, currentLang);
 }
 
 function buildVrFocusRing() {
@@ -427,17 +594,17 @@ function updateVrMenuPanel(reposition = false) {
   ctx.font = 'bold 34px sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText('ColoView · VR-Hauptmenü', 36, 56);
+  ctx.fillText(tStr().vrMenuTitle, 36, 56);
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '20px sans-serif';
-  ctx.fillText('Wähle einen Modus mit dem Controller-Strahl und Trigger:', 36, 90);
+  ctx.fillText(tStr().vrMenuHint, 36, 90);
 
   const cards = [
-    { id: 'mode_tour',     title: '🎧 Geführte Tour',        sub: '9 Stationen mit Einführung und Audio' },
-    { id: 'mode_free',     title: '🧭 Freie Bewegung',        sub: 'Eigenständig vor, zurück und umschauen' },
-    { id: 'mode_search',   title: '🔍 Polypenjagd',           sub: 'Zufallspolypen markieren und auswerten' },
-    { id: 'mode_findings', title: '🩺 Zufällige Pathologien', sub: 'Divertikel, Polypen, Karzinom und Befund' }
+    { id: 'mode_tour',     title: tStr().vrCardTourTitle,     sub: tStr().vrCardTourSub },
+    { id: 'mode_free',     title: tStr().vrCardFreeTitle,     sub: tStr().vrCardFreeSub },
+    { id: 'mode_search',   title: tStr().vrCardSearchTitle,   sub: tStr().vrCardSearchSub },
+    { id: 'mode_findings', title: tStr().vrCardFindingsTitle, sub: tStr().vrCardFindingsSub }
   ];
 
   for (const btn of VR_MENU_BUTTONS.slice(0, 4)) {
@@ -466,17 +633,17 @@ function updateVrMenuPanel(reposition = false) {
   const bottomBtns = [
     {
       btn: VR_MENU_BUTTONS[4],
-      label: texOn ? '🎨 Texturen: AN' : '🎨 Texturen: AUS',
+      label: texOn ? tStr().vrTexOn : tStr().vrTexOff,
       isPrimary: false
     },
     {
       btn: VR_MENU_BUTTONS[5],
-      label: vrInfoPanelsEnabled ? '💬 Tafeln: AN' : '🚫 Tafeln: AUS',
+      label: vrInfoPanelsEnabled ? tStr().vrPanelsOn : tStr().vrPanelsOff,
       isPrimary: false
     },
     {
       btn: VR_MENU_BUTTONS[6],
-      label: audioOn ? '🔊 Audio: AN' : '🔇 Audio: AUS',
+      label: audioOn ? tStr().vrAudioOn : tStr().vrAudioOff,
       isPrimary: true
     }
   ];
@@ -608,7 +775,7 @@ function updateVrNavBar(reposition = false) {
   ctx.font = 'bold 20px sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('🐢 Tempo', sl.x + 18, sl.y + sl.h * 0.5);
+  ctx.fillText(tStr().vrNavTempo, sl.x + 18, sl.y + sl.h * 0.5);
 
   // Slider-Schiene
   const trackY = sl.y + sl.h * 0.5;
@@ -640,13 +807,13 @@ function updateVrNavBar(reposition = false) {
 
   // --- Untere Zeile: Kompakte Steuerbuttons ---
   const labels = {
-    back: '◀ Zurück',
-    pause: movementPaused ? '▶ Weiter' : '⏸ Pause',
-    reset: '⊙ Geradeaus',
-    fwd: 'Vor ▶',
-    panels: vrInfoPanelsEnabled ? '💬 Tafeln: AN' : '🚫 Tafeln: AUS',
-    report: isFindingsMode() ? '📋 Befund' : '✓ Auswerten',
-    menu: '☰ Menü'
+    back: tStr().vrNavBack,
+    pause: movementPaused ? tStr().vrNavResume : tStr().vrNavPause,
+    reset: tStr().vrNavReset,
+    fwd: tStr().vrNavFwd,
+    panels: vrInfoPanelsEnabled ? tStr().vrPanelsOn : tStr().vrPanelsOff,
+    report: isFindingsMode() ? tStr().vrNavReport : tStr().vrNavEval,
+    menu: tStr().vrNavMenu
   };
 
   const activeBtns = isSearchMode() || isFindingsMode()
@@ -722,12 +889,13 @@ function updateVrEvalBoard(reposition = true) {
   ctx.font = 'bold 42px sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
+  const s = tStr();
   ctx.fillText(
     isFindings
-      ? "Hättest Du's erkannt?"
+      ? s.headlineFindings
       : isPerfect
-        ? 'Alle Polypen erkannt!'
-        : `${foundCount} von ${total} Polypen erkannt`,
+        ? s.headlineAllFound
+        : s.headlineSomeFound(foundCount, total),
     40,
     66
   );
@@ -736,8 +904,8 @@ function updateVrEvalBoard(reposition = true) {
   ctx.font = '22px sans-serif';
   ctx.fillText(
     isFindings
-      ? 'Blande Sigmadivertikulose, Polypen, Polypenrasen und Karzinombefund · Befund im Browser'
-      : `Auswertung im terminalen Ileum · Reihenfolge vom Rektum bis zum Dünndarm (${foundCount}/${total})`,
+      ? s.vrEvalSubFindings
+      : s.vrEvalSubSearch(foundCount, total),
     40,
     102
   );
@@ -752,7 +920,7 @@ function updateVrEvalBoard(reposition = true) {
   ctx.font = 'bold 18px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('ColoView · VR-Befund', canvas.width - 175, 54);
+  ctx.fillText(s.vrEvalBadge, canvas.width - 175, 54);
 
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
   ctx.lineWidth = 2;
@@ -773,7 +941,7 @@ function updateVrEvalBoard(reposition = true) {
   ctx.font = 'bold 21px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText('Zuordnung auf der Darmkarte', 198, 182);
+  ctx.fillText(s.vrEvalMapHeading, 198, 182);
 
   if (evalMinimap?.canvas) {
     ctx.drawImage(evalMinimap.canvas, 63, 200, 270, 270);
@@ -786,20 +954,20 @@ function updateVrEvalBoard(reposition = true) {
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '20px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('Erkannt', 126, 515);
+  ctx.fillText(s.vrEvalLegendFound, 126, 515);
 
   ctx.beginPath();
   ctx.arc(232, 508, 8, 0, Math.PI * 2);
   ctx.fillStyle = '#e11d48';
   ctx.fill();
   ctx.fillStyle = '#cbd5e1';
-  ctx.fillText('Übersehen', 248, 515);
+  ctx.fillText(s.vrEvalLegendMissed, 248, 515);
 
   ctx.fillStyle = '#64748b';
   ctx.font = '16px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('Vorlage: H. Gray, Anatomy', 198, 684);
-  ctx.fillText('(1918, Public Domain)', 198, 706);
+  ctx.fillText(s.vrEvalSourceLine1, 198, 684);
+  ctx.fillText(s.vrEvalSourceLine2, 198, 706);
 
   const boardItems = isFindings ? buildReportDisplayItems(core.anchors) : core.anchors;
   const itemCount = boardItems.length;
@@ -862,7 +1030,7 @@ function updateVrEvalBoard(reposition = true) {
       ctx.fill();
       ctx.fillStyle = found ? '#052e16' : '#ffffff';
       ctx.font = 'bold 15px sans-serif';
-      ctx.fillText(found ? 'ERKANNT' : 'ÜBERSEHEN', cx + cardW - pillW * 0.5 - 10, cy + 24);
+      ctx.fillText(found ? s.vrEvalBadgeFound : s.vrEvalBadgeMissed, cx + cardW - pillW * 0.5 - 10, cy + 24);
     }
 
     ctx.fillStyle = '#f8fafc';
@@ -887,9 +1055,9 @@ function updateVrEvalBoard(reposition = true) {
     : VR_EVAL_BUTTONS;
 
   const btnLabels = {
-    retry: '↻ Neue Polypenjagd',
-    exit_vr: '🚪 VR beenden und Befund',
-    menu: '☰ Zum Menü'
+    retry: s.vrEvalRetryBtn,
+    exit_vr: s.vrEvalExitBtn,
+    menu: s.vrEvalMenuBtn
   };
 
   for (const btn of visibleEvalBtns) {
@@ -955,21 +1123,21 @@ function updateVrTourIntroPanel(reposition = true) {
   ctx.font = 'bold 20px sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText('GEFÜHRTE TOUR · ÜBERBLICK', 32, 44);
+  ctx.fillText(tStr().vrIntroTag, 32, 44);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 31px sans-serif';
-  ctx.fillText('Der menschliche Dickdarm (Kolon)', 32, 84);
+  ctx.fillText(tStr().vrIntroTitle, 32, 84);
 
   ctx.fillStyle = '#ffd166';
   ctx.font = 'bold 20px sans-serif';
-  ctx.fillText('Aufgabe & Länge (ca. 1,2–1,5 m):', 32, 124);
+  ctx.fillText(tStr().vrIntroTaskLabel, 32, 124);
 
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '19px sans-serif';
   wrapCanvasText(
     ctx,
-    'Entzieht dem Nahrungsbrei Wasser und Elektrolyte, dickt den Stuhl ein und beherbergt die Darmflora. Untersuchungsstrecke: ca. 120 cm.',
+    tStr().vrIntroTaskText,
     32,
     152,
     704,
@@ -978,13 +1146,13 @@ function updateVrTourIntroPanel(reposition = true) {
 
   ctx.fillStyle = '#ffd166';
   ctx.font = 'bold 20px sans-serif';
-  ctx.fillText('Abschnitte:', 32, 224);
+  ctx.fillText(tStr().vrIntroSegLabel, 32, 224);
 
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '19px sans-serif';
   wrapCanvasText(
     ctx,
-    'Rektum → Sigma → Colon descendens → Colon transversum → Colon ascendens → Zökum → Terminales Ileum.',
+    tStr().vrIntroSegText,
     32,
     252,
     704,
@@ -1004,7 +1172,7 @@ function updateVrTourIntroPanel(reposition = true) {
   ctx.font = 'bold 24px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('▶ Tour starten', btn.x + btn.w * 0.5, btn.y + btn.h * 0.5 + 1);
+  ctx.fillText(tStr().vrIntroStartBtn, btn.x + btn.w * 0.5, btn.y + btn.h * 0.5 + 1);
 
   tex.needsUpdate = true;
 
@@ -1056,7 +1224,7 @@ function updateVrSpatialPanel(anchor, reposition = true) {
 
   ctx.fillStyle = '#ffd166';
   ctx.font = 'bold 23px sans-serif';
-  ctx.fillText(`Größenvergleich: ${anchor.everydayComparison}`, 32, 136);
+  ctx.fillText(tStr().vrPanelComparison(anchor.everydayComparison), 32, 136);
 
   const vrPhoto = mucosaMatSet?.getReferencePhoto(anchor.key);
   ctx.fillStyle = '#cbd5e1';
@@ -1082,8 +1250,8 @@ function updateVrSpatialPanel(anchor, reposition = true) {
   }
 
   const labels = {
-    center: '🎯 Zentrieren',
-    next: 'Weiter →'
+    center: tStr().vrPanelCenter,
+    next: tStr().vrPanelNext
   };
 
   for (const btn of VR_PANEL_BUTTONS) {
@@ -1208,7 +1376,7 @@ function handleVrNavButtonClick(buttonId) {
     targetT = Math.max(0.025, targetT - 0.04);
   } else if (buttonId === 'reset') {
     resetCameraLookToCenter();
-    showToast('Blickrichtung auf Geradeaus ausgerichtet.');
+    showToast(tStr().toastLookReset);
   } else if (buttonId === 'fwd') {
     targetT = Math.min(0.955, targetT + 0.04);
   } else if (buttonId === 'pause') {
@@ -1218,7 +1386,7 @@ function handleVrNavButtonClick(buttonId) {
     }
     movementPaused = !movementPaused;
     const pBtn = document.getElementById('btn-search-pause');
-    if (pBtn) pBtn.textContent = movementPaused ? '▶ Weiter' : '⏸ Pause';
+    if (pBtn) pBtn.textContent = movementPaused ? tStr().searchResumeBtn : tStr().searchPauseBtn;
     if (currentStation && vrInfoPanelsEnabled) {
       updateVrSpatialPanel(currentStation, false);
     }
@@ -1581,7 +1749,7 @@ function focusCurrentStation() {
   if (renderer.xr.isPresenting) {
     updateVrSpatialPanel(currentStation, true);
     updateVrFocusRing(currentStation);
-    showToast('Befund zentriert und durch Fokusring markiert.');
+    showToast(tStr().toastCenteredRing);
   } else {
     aimCameraAtStation(currentStation, optimalT);
   }
@@ -1601,7 +1769,7 @@ function advanceToNextStation() {
     targetT = Math.min(0.955, splineT + 0.05);
   } else {
     targetT = 0.955;
-    showToast('Ende der Untersuchung im terminalen Ileum erreicht!');
+    showToast(tStr().toastEndReached);
   }
 }
 
@@ -1652,15 +1820,7 @@ function updateCameraOnSpline(t, dt, instant = false) {
   const curCm = cmForT(clamped);
   document.getElementById('minimap-cm').textContent = `${curCm} cm`;
   if (!currentStation) {
-    const segName =
-      clamped < 0.12 ? 'Rektum'
-      : clamped < 0.31 ? 'Colon sigmoideum (Sigma)'
-      : clamped < 0.49 ? 'Colon descendens'
-      : clamped < 0.69 ? 'Colon transversum'
-      : clamped < 0.86 ? 'Colon ascendens'
-      : clamped < 0.915 ? 'Zökum / Bauhin-Klappe'
-      : 'Terminales Ileum';
-    document.getElementById('segment-label').textContent = `${segName} · ${curCm} cm`;
+    document.getElementById('segment-label').textContent = `${segmentNameForT(clamped)} · ${curCm} cm`;
   }
 
   if (isSearchMode() || isFindingsMode()) {
@@ -1687,7 +1847,7 @@ function checkTeachingStations(t) {
     currentStation = nearest;
     hoveredVrButtonId = null;
     discoveredIds.add(nearest.id);
-    document.getElementById('score-label').textContent = `Stationen: ${discoveredIds.size} / ${core.anchors.length}`;
+    document.getElementById('score-label').textContent = tStr().stationsCount(discoveredIds.size, core.anchors.length);
     document.getElementById('segment-label').textContent = `${nearest.segment} · ${cmForT(t)} cm`;
 
     if (appMode === 'tour') {
@@ -1702,7 +1862,7 @@ function checkTeachingStations(t) {
 
     // Audiokommentar automatisch abspielen, sofern auf der Startseite eingeschaltet
     if (audioGuide.enabled) {
-      audioGuide.playStation(nearest);
+      audioGuide.playStation(nearest, currentLang);
     }
   } else if (!nearest && currentStation && Math.abs(currentStation.t - t) > 0.055) {
     audioGuide.stop();
@@ -1824,17 +1984,18 @@ function attemptSpotPolyp() {
   if (bestPolyp) {
     discoveredIds.add(bestPolyp.id);
     document.getElementById('score-label').textContent =
-      `Erkannt: ${discoveredIds.size} / ${core.anchors.length}`;
+      tStr().spottedCount(discoveredIds.size, core.anchors.length);
     updateVrFocusRing(bestPolyp, 0x10b981);
-    showToast(`✓ Polyp #${bestPolyp.id} erkannt (${bestPolyp.sizeMm.toFixed(1)} mm)!`);
+    showToast(tStr().toastSpotted(bestPolyp.id, bestPolyp.sizeMm));
   } else {
-    showToast('Kein neuer Polyp im aktuellen Sichtfeld.');
+    showToast(tStr().toastNoPolyp);
   }
 }
 
 // Fasst im Befund-Modus alle Divertikel zu einer einzigen repräsentativen Foto-Karte
 // ("Blande Sigmadivertikulose") zusammen und listet danach alle weiteren Befunde mit Höhenangabe auf
 function buildReportDisplayItems(anchors) {
+  const s = tStr();
   const items = [];
   const diverticula = anchors.filter((a) => a.category === 'diverticula');
   if (diverticula.length > 0) {
@@ -1844,13 +2005,13 @@ function buildReportDisplayItems(anchors) {
     );
     const minCm = Math.min(...diverticula.map((d) => d.heightCm ?? cmForT(d.t)));
     const maxCm = Math.max(...diverticula.map((d) => d.heightCm ?? cmForT(d.t)));
-    const rangeLabel = minCm === maxCm ? `bei ${minCm} cm` : `${minCm}–${maxCm} cm`;
+    const rangeLabel = s.heightRangeCm(minCm, maxCm);
     items.push({
       ...repDiv,
-      segment: 'Colon sigmoideum (Sigma)',
+      segment: s.reportDisplaySigma,
       heightLabel: rangeLabel,
-      morphLabel: 'Blande Sigmadivertikulose',
-      reportMeta: 'Blande Sigmadivertikulose · reizlose Ostien'
+      morphLabel: s.reportDisplayDivMorph,
+      reportMeta: s.reportDisplayDivMeta
     });
   }
 
@@ -1859,14 +2020,14 @@ function buildReportDisplayItems(anchors) {
     const cm = a.heightCm ?? cmForT(a.t);
     let meta = `${a.morphLabel} · Ø ${a.sizeMm.toFixed(1)} mm`;
     if (a.category === 'stenosing_carcinoma') {
-      meta = 'Subtotal stenosierendes Karzinom · Restlumen ca. 7–8 mm';
+      meta = s.reportDisplayStenosingMeta;
     } else if (a.category === 'polyp_carpet') {
-      meta = `Polypenrasen · Areal ca. ${a.sizeMm.toFixed(0)} mm`;
+      meta = s.reportDisplayCarpetMeta(a.sizeMm);
     }
     items.push({
       ...a,
       heightCm: cm,
-      heightLabel: `bei ${cm} cm`,
+      heightLabel: s.heightAtCm(cm),
       reportMeta: meta
     });
   }
@@ -1874,6 +2035,7 @@ function buildReportDisplayItems(anchors) {
 }
 
 function generateFindingsReportText(anchors) {
+  const s = tStr();
   const diverticula = anchors.filter((a) => a.category === 'diverticula');
   const polyps = anchors.filter((a) => a.category === 'polyp');
   const carpets = anchors.filter((a) => a.category === 'polyp_carpet');
@@ -1882,91 +2044,73 @@ function generateFindingsReportText(anchors) {
   const stenosingCarcs = anchors.filter((a) => a.category === 'stenosing_carcinoma');
 
   const lines = [];
-  lines.push('VIRTUELLE ILEOKOLOSKOPIE – BEFUNDBERICHT');
-  lines.push('Untersuchungsausmaß: Vollständige Ileokoloskopie bis in das terminale Ileum (117 cm ab ano) mit Darstellung regelrechter Zottenschleimhaut.');
+  lines.push(s.reportTitle);
+  lines.push(s.reportExtent);
   lines.push('');
 
-  // 1. Rektumkarzinom (falls vorhanden)
   if (rectalCarcs.length > 0) {
     const rc = rectalCarcs[0];
     const cm = rc.heightCm ?? cmForT(rc.t);
-    lines.push(
-      `• Rektum: Exophytisch-ulzeriertes Rektumkarzinom bei ${cm} cm ab ano (Ø ${rc.sizeMm.toFixed(1)} mm) mit vulnerabler Oberfläche und zentralem Fibrinbelag.`
-    );
+    lines.push(s.reportRectumCarc(cm, rc.sizeMm));
   } else {
-    lines.push('• Rektum: Regelrechte Rektumschleimhaut ohne Raumforderung.');
+    lines.push(s.reportRectumNormal);
   }
 
-  // 2. Colon sigmoideum: Keine Auszählung der Divertikel, sondern Beschreibung als blande Sigmadivertikulose
   if (diverticula.length > 0) {
     const minCm = Math.min(...diverticula.map((d) => d.heightCm ?? cmForT(d.t)));
     const maxCm = Math.max(...diverticula.map((d) => d.heightCm ?? cmForT(d.t)));
-    lines.push(
-      `• Colon sigmoideum (ca. ${minCm}–${maxCm} cm ab ano): Blande Sigmadivertikulose mit reizlosen Divertikelostien ohne Umgebungsrötung, Ödem oder Entzündungszeichen.`
-    );
+    lines.push(s.reportDiverticula(minCm, maxCm));
   } else {
-    lines.push('• Colon sigmoideum: Regelrechte Haustrierung ohne Nachweis von Divertikeln.');
+    lines.push(s.reportDiverticulaNone);
   }
 
-  // 3. Polypenrasen (falls vorhanden)
   for (const cp of carpets) {
     const cm = cp.heightCm ?? cmForT(cp.t);
-    lines.push(
-      `• Polypenrasen: Beetförmiger Polypenrasen im ${cp.segment} bei ${cm} cm ab ano (Ausdehnung ca. ${cp.sizeMm.toFixed(0)} mm) aus zahlreichen dicht stehenden sessilen und kurz gestielten Adenomknospen.`
-    );
+    lines.push(s.reportCarpet(cp.segment, cm, cp.sizeMm));
   }
 
-  // 4. Einzelne Kolonpolypen mit exakter Höhenangabe
   if (polyps.length > 0) {
-    lines.push(`• Kolonpolypen: Nachweis von ${polyps.length} weiteren Polypen:`);
+    lines.push(s.reportPolypsHeader(polyps.length));
     polyps.forEach((p, idx) => {
       const cm = p.heightCm ?? cmForT(p.t);
-      lines.push(
-        `  – Polyp ${idx + 1} im ${p.segment} bei ${cm} cm ab ano (${p.morphLabel.toLowerCase()}, Ø ${p.sizeMm.toFixed(1)} mm)`
-      );
+      lines.push(s.reportPolypItem(idx + 1, p.segment, cm, p.morphLabel.toLowerCase(), p.sizeMm));
     });
   } else {
-    lines.push('• Kolonpolypen: Kein Nachweis einzelner polypöser Schleimhautveränderungen.');
+    lines.push(s.reportPolypsNone);
   }
 
-  // 5. Umschriebenes oder subtotal stenosierendes Kolonkarzinom (falls vorhanden)
   for (const cc of colonCarcs) {
     const cm = cc.heightCm ?? cmForT(cc.t);
-    lines.push(
-      `• Kolonkarzinom: Im ${cc.segment} bei ${cm} cm ab ano zeigt sich ein umschriebenes, exophytisch-ulzeriertes Kolonkarzinom (Ø ${cc.sizeMm.toFixed(1)} mm) ohne relevante Lumenstenose.`
-    );
+    lines.push(s.reportColonCarc(cc.segment, cm, cc.sizeMm));
   }
   for (const sc of stenosingCarcs) {
     const cm = sc.heightCm ?? cmForT(sc.t);
-    lines.push(
-      `• Stenosierendes Kolonkarzinom: Im ${sc.segment} bei ${cm} cm ab ano findet sich ein zirkulär wachsendes, subtotal stenosierendes Kolonkarzinom (Länge ca. ${sc.sizeMm.toFixed(0)} mm) mit hochgradiger Lumeneinengung (Restlumen ca. 7–8 mm, mit dem Endoskop gerade noch passierbar).`
-    );
+    lines.push(s.reportStenosingCarc(sc.segment, cm, sc.sizeMm));
   }
 
-  // Zusammenfassende Beurteilung
   lines.push('');
   const summaryParts = [];
   for (const rc of rectalCarcs) {
-    summaryParts.push(`Exophytisches Rektumkarzinom bei ${rc.heightCm ?? cmForT(rc.t)} cm ab ano (Indikation zur Biopsie, Staging-Diagnostik und Tumorboard-Vorstellung)`);
+    summaryParts.push(s.reportSummaryRectal(rc.heightCm ?? cmForT(rc.t)));
   }
   for (const cc of colonCarcs) {
-    summaryParts.push(`Umschriebenes Kolonkarzinom im ${cc.segment} bei ${cc.heightCm ?? cmForT(cc.t)} cm ab ano (Indikation zur Biopsie und onkologischen Resektion)`);
+    summaryParts.push(s.reportSummaryColonCarc(cc.segment, cc.heightCm ?? cmForT(cc.t)));
   }
   for (const sc of stenosingCarcs) {
-    summaryParts.push(`Subtotal stenosierendes Kolonkarzinom im ${sc.segment} bei ${sc.heightCm ?? cmForT(sc.t)} cm ab ano (Indikation zur Biopsie und zeitnahen chirurgischen Therapie)`);
+    summaryParts.push(s.reportSummaryStenosing(sc.segment, sc.heightCm ?? cmForT(sc.t)));
   }
   for (const cp of carpets) {
-    summaryParts.push(`Polypenrasen im ${cp.segment} bei ${cp.heightCm ?? cmForT(cp.t)} cm ab ano (Indikation zur endoskopischen Mukosaresektion)`);
+    summaryParts.push(s.reportSummaryCarpet(cp.segment, cp.heightCm ?? cmForT(cp.t)));
   }
   if (polyps.length > 0) {
     const heights = polyps.map((p) => `${p.heightCm ?? cmForT(p.t)} cm`).join(', ');
-    summaryParts.push(`${polyps.length} Kolonpolyp(en) bei ${heights} ab ano mit Indikation zur Polypektomie`);
+    summaryParts.push(s.reportSummaryPolyps(polyps.length, heights));
   }
   if (diverticula.length > 0) {
-    summaryParts.push('Blande Sigmadivertikulose ohne Therapiebedarf');
+    summaryParts.push(s.reportSummaryDiverticula);
   }
 
-  lines.push(`Zusammenfassende Beurteilung: ${summaryParts.join('; ')}.`);
+  lines.push(`${s.reportSummaryPrefix}: ${summaryParts.join('; ')}.`);
   return lines.join('\n');
 }
 
@@ -1986,31 +2130,32 @@ function finishSearchAndShowEvaluation() {
   const foundCount = discoveredIds.size;
   const isFindings = isFindingsMode();
 
+  const s = tStr();
   const retryBtn = document.getElementById('btn-eval-retry');
   if (retryBtn) {
     if (isFindings) {
       retryBtn.style.display = 'none';
     } else {
       retryBtn.style.display = 'inline-flex';
-      retryBtn.textContent = '↻ Neue Polypenjagd';
+      retryBtn.textContent = s.evalRetryBtn;
     }
   }
 
   const headline = document.getElementById('eval-headline');
   if (isFindings) {
-    headline.textContent = "Hättest Du's erkannt?";
+    headline.textContent = s.headlineFindings;
     headline.classList.remove('perfect');
   } else if (foundCount === total) {
-    headline.textContent = 'Alle Polypen erkannt!';
+    headline.textContent = s.headlineAllFound;
     headline.classList.add('perfect');
   } else {
-    headline.textContent = `${foundCount} von ${total} Polypen erkannt`;
+    headline.textContent = s.headlineSomeFound(foundCount, total);
     headline.classList.remove('perfect');
   }
 
   document.getElementById('eval-subline').textContent = isFindings
-    ? 'Endoskopische Befundübersicht mit Aufnahmen aus dem Durchgang vom Rektum bis ins terminale Ileum.'
-    : `${foundCount} von ${total} zufällig platzierten Polypen im Durchgang entdeckt · Zuordnung vom Rektum bis ins terminale Ileum.`;
+    ? s.evalSublineFindings
+    : s.evalSublineSearch(foundCount, total);
 
   const reportBox = document.getElementById('eval-report-box');
   const reportTextEl = document.getElementById('eval-report-text');
@@ -2047,8 +2192,8 @@ function finishSearchAndShowEvaluation() {
     const displayNum = isFindings ? idx + 1 : item.id;
     const statusPillHtml = isFindings
       ? ''
-      : `<span class="status-pill ${isFound ? 'found' : 'missed'}">${isFound ? 'Erkannt' : 'Übersehen'}</span>`;
-    const cmBadge = item.heightLabel || `bei ${item.heightCm ?? cmForT(item.t)} cm`;
+      : `<span class="status-pill ${isFound ? 'found' : 'missed'}">${isFound ? s.statusFound : s.statusMissed}</span>`;
+    const cmBadge = item.heightLabel || s.heightAtCm(item.heightCm ?? cmForT(item.t));
     const metaSubtitle = item.reportMeta || `${item.morphLabel} · Ø ${item.sizeMm.toFixed(1)} mm`;
 
     card.innerHTML = `
@@ -2089,12 +2234,12 @@ function openStationCard(station) {
   const mobToggle = document.getElementById('mobile-card-toggle');
   if (mobToggle) {
     mobToggle.setAttribute('aria-expanded', 'false');
-    mobToggle.textContent = '▼ Info';
+    mobToggle.textContent = tStr().mobileToggleExpand;
   }
   document.getElementById('card-segment').textContent = station.segment;
   document.getElementById('card-title').textContent = station.title;
   document.getElementById('card-sub').textContent = station.subtitle;
-  document.getElementById('card-size').textContent = `Alltagsvergleich: ${station.everydayComparison}`;
+  document.getElementById('card-size').textContent = `${tStr().comparisonPrefix}: ${station.everydayComparison}`;
   document.getElementById('card-desc').textContent = station.laymanText;
 
   const photoWrap = document.getElementById('card-photo-wrap');
@@ -2141,6 +2286,11 @@ function openMainMenu() {
 }
 
 function setupUiEvents() {
+  const btnLangDe = document.getElementById('btn-lang-de');
+  const btnLangEn = document.getElementById('btn-lang-en');
+  if (btnLangDe) btnLangDe.onclick = () => applyLanguage('de');
+  if (btnLangEn) btnLangEn.onclick = () => applyLanguage('en');
+
   document.getElementById('btn-mode-tour').onclick = () => startMode('tour');
   document.getElementById('btn-mode-free').onclick = () => startMode('free');
   document.getElementById('btn-mode-search').onclick = () => startMode('search');
@@ -2194,7 +2344,7 @@ function setupUiEvents() {
   document.getElementById('btn-finish-search').onclick = () => finishSearchAndShowEvaluation();
   document.getElementById('btn-search-pause').onclick = (e) => {
     movementPaused = !movementPaused;
-    e.target.textContent = movementPaused ? '▶ Weiter' : '⏸ Pause';
+    e.target.textContent = movementPaused ? tStr().searchResumeBtn : tStr().searchPauseBtn;
   };
   document.getElementById('btn-search-back').onclick = () => {
     targetT = Math.max(0.02, targetT - 0.04);
@@ -2211,9 +2361,9 @@ function setupUiEvents() {
       if (!txt) return;
       try {
         await navigator.clipboard.writeText(txt);
-        showToast('Befundbericht in die Zwischenablage kopiert.');
+        showToast(tStr().toastCopied);
       } catch {
-        showToast('Befundbericht markiert – mit Strg+C kopieren.');
+        showToast(tStr().toastCopyHint);
       }
     };
   }
@@ -2225,7 +2375,7 @@ function setupUiEvents() {
       const card = document.getElementById('info-card');
       const expanded = card.classList.toggle('mobile-expanded');
       mobToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-      mobToggle.textContent = expanded ? '▲ Zuklappen' : '▼ Info';
+      mobToggle.textContent = expanded ? tStr().mobileToggleCollapse : tStr().mobileToggleExpand;
     };
   }
 
@@ -2296,7 +2446,7 @@ function setupRendererEvents() {
     }
     if (isFindingsMode() && (e.key === 'p' || e.key === 'P')) {
       movementPaused = !movementPaused;
-      document.getElementById('btn-search-pause').textContent = movementPaused ? '▶ Weiter' : '⏸ Pause';
+      document.getElementById('btn-search-pause').textContent = movementPaused ? tStr().searchResumeBtn : tStr().searchPauseBtn;
       return;
     }
     if (e.key === 'w' || e.key === 'ArrowUp') {
@@ -2323,8 +2473,8 @@ async function startMode(mode) {
     const badge = document.getElementById('engine-badge');
     if (badge) {
       badge.textContent = initErrorMessage
-        ? `Fehler: ${initErrorMessage}`
-        : 'Rechenkern konnte nicht geladen werden (bitte Browser-Konsole F12 prüfen).';
+        ? tStr().engineLoadError(initErrorMessage)
+        : tStr().engineFallbackError;
     }
     return;
   }
@@ -2362,33 +2512,38 @@ async function startMode(mode) {
       core.buildSearchMode(seed);
     }
     rebuildSceneMeshes();
-    minimap.setAnchors(core.anchors);
-    evalMinimap.setAnchors(core.anchors);
+    minimap.setLocale(currentLang);
+  minimap.setAnchors(core.anchors);
+    evalMinimap.setLocale(currentLang);
+  evalMinimap.setAnchors(core.anchors);
     captureAllPolypPhotos();
 
+    const s = tStr();
     const isFindings = mode === 'findings';
-    document.getElementById('hud-mode-name').textContent = isFindings ? 'Zufällige Pathologien' : 'Polypenjagd';
+    document.getElementById('hud-mode-name').textContent = isFindings ? s.modeFindingsTitle : s.modeSearchTitle;
     document.getElementById('score-label').textContent = isFindings
-      ? 'Freie Untersuchung'
-      : `Erkannt: 0 / ${core.anchors.length}`;
+      ? s.freeInvestigation
+      : s.spottedCount(0, core.anchors.length);
     document.getElementById('nav-toolbar').style.display = 'none';
     document.getElementById('search-banner').style.display = 'flex';
     document.getElementById('search-banner-hint').innerHTML = isFindings
-      ? 'Maus ziehen: Umschauen · Scrollen / W / S: Fahren'
-      : 'Polyp entdeckt? <strong>Klicken</strong> oder <strong>Quest-Trigger</strong> drücken';
+      ? s.findingsBannerHint
+      : s.searchBannerHint;
     document.getElementById('btn-search-back').style.display = isFindings ? 'inline-block' : 'none';
     document.getElementById('btn-search-center').style.display = isFindings ? 'inline-block' : 'none';
     document.getElementById('btn-search-fwd').style.display = isFindings ? 'inline-block' : 'none';
-    document.getElementById('btn-finish-search').textContent = isFindings ? 'Befundbericht' : 'Auswertung';
-    document.getElementById('btn-search-pause').textContent = '⏸ Pause';
+    document.getElementById('btn-finish-search').textContent = isFindings ? s.findingsReportBtn : s.searchEvalBtn;
+    document.getElementById('btn-search-pause').textContent = s.searchPauseBtn;
   } else {
+    const s = tStr();
     core.buildTeachingMode();
     rebuildSceneMeshes();
+    minimap.setLocale(currentLang);
     minimap.setAnchors(core.anchors);
 
     document.getElementById('hud-mode-name').textContent =
-      mode === 'tour' ? 'Geführte Tour' : 'Freie Bewegung';
-    document.getElementById('score-label').textContent = `Stationen: 0 / ${core.anchors.length}`;
+      mode === 'tour' ? s.modeTourTitle : s.modeFreeTitle;
+    document.getElementById('score-label').textContent = s.stationsCount(0, core.anchors.length);
     document.getElementById('nav-toolbar').style.display = 'flex';
     document.getElementById('search-banner').style.display = 'none';
 
@@ -2396,7 +2551,7 @@ async function startMode(mode) {
       movementPaused = true;
       updateVrTourIntroPanel(true);
       if (audioGuide.enabled) {
-        audioGuide.playFile('./audio/tour_intro.mp3');
+        audioGuide.playIntro(currentLang);
       }
     }
   }
@@ -2503,5 +2658,5 @@ initReadyPromise = init().catch((err) => {
   console.error('[ColoView] Initialisierungsfehler:', err);
   initErrorMessage = err?.message || String(err);
   const badge = document.getElementById('engine-badge');
-  if (badge) badge.textContent = `Fehler beim Laden: ${initErrorMessage}`;
+  if (badge) badge.textContent = tStr().engineLoadError(initErrorMessage);
 });

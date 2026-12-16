@@ -125,6 +125,26 @@
       padding: 5px 9px; background: rgba(9, 10, 15, 0.85);
     }
 
+    .header-actions {
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .lang-switch {
+      display: inline-flex; align-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px; padding: 2px; gap: 2px;
+    }
+    .lang-btn {
+      background: transparent; border: none; color: var(--text-secondary);
+      padding: 5px 8px; border-radius: 7px; font-size: 0.74rem; font-weight: 650;
+      cursor: pointer; transition: background 0.15s, color 0.15s;
+    }
+    .lang-btn:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.06); }
+    .lang-btn.active {
+      background: rgba(225, 29, 72, 0.24);
+      color: #fda4af;
+    }
+
     .icon-btn {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border-subtle);
@@ -576,14 +596,20 @@
         <div>
           <div class="brand-row">
             <h1 class="brand-title">ColoView</h1>
-            <span class="brand-badge">3D · WebXR</span>
+            <span class="brand-badge" id="brand-badge-text">3D · WebXR</span>
           </div>
-          <p class="menu-lead">
+          <p class="menu-lead" id="menu-lead-text">
             Interaktive 3D-Visualisierung des Dickdarms für Desktop-Browser und Meta Quest.
             Wähle einen Modus für die geführte Tour, freie Erkundung oder Polypenjagd.
           </p>
         </div>
-        <button class="icon-btn" id="btn-open-info">ℹ️ Info</button>
+        <div class="header-actions">
+          <div class="lang-switch" role="group" aria-label="Language / Sprache">
+            <button type="button" class="lang-btn active" id="btn-lang-de">DE</button>
+            <button type="button" class="lang-btn" id="btn-lang-en">EN</button>
+          </div>
+          <button class="icon-btn" id="btn-open-info">ℹ️ Info</button>
+        </div>
       </div>
 
       <div class="mode-grid">
@@ -591,52 +617,52 @@
           <div>
             <div class="mode-card-top">
               <div class="mode-icon">🎧</div>
-              <h3>Geführte Tour</h3>
+              <h3 id="mode-tour-title">Geführte Tour</h3>
             </div>
-            <p>Automatische Kamerafahrt zu allen 9 Befund-Stationen mit sanfter Ausrichtung, Audio-Guide und Alltags-Größenvergleichen.</p>
+            <p id="mode-tour-desc">Automatische Kamerafahrt zu allen 9 Befund-Stationen mit sanfter Ausrichtung, Audio-Guide und Alltags-Größenvergleichen.</p>
           </div>
-          <div class="mode-hint">Zur Orientierung →</div>
+          <div class="mode-hint" id="mode-tour-hint">Zur Orientierung →</div>
         </button>
 
         <button class="mode-card" id="btn-mode-free">
           <div>
             <div class="mode-card-top">
               <div class="mode-icon">🧭</div>
-              <h3>Freie Bewegung</h3>
+              <h3 id="mode-free-title">Freie Bewegung</h3>
             </div>
-            <p>Steuere das Koloskop selbst per Scrollrad, Tastatur, Quest-Thumbstick oder direkt über die anatomische Darmkarte.</p>
+            <p id="mode-free-desc">Steuere das Koloskop selbst per Scrollrad, Tastatur, Quest-Thumbstick oder direkt über die anatomische Darmkarte.</p>
           </div>
-          <div class="mode-hint">Alle Referenzbefunde frei ansteuern →</div>
+          <div class="mode-hint" id="mode-free-hint">Alle Referenzbefunde frei ansteuern →</div>
         </button>
 
         <button class="mode-card" id="btn-mode-search">
           <div>
             <div class="mode-card-top">
               <div class="mode-icon">🔍</div>
-              <h3>Polypenjagd</h3>
+              <h3 id="mode-search-title">Polypenjagd</h3>
             </div>
-            <p>Fahre durch den Darm und klicke (oder drücke am Quest-Controller), sobald du einen der zufällig platzierten Polypen entdeckst.</p>
+            <p id="mode-search-desc">Fahre durch den Darm und klicke (oder drücke am Quest-Controller), sobald du einen der zufällig platzierten Polypen entdeckst.</p>
           </div>
-          <div class="mode-hint">Mit Foto-Auswertung und Darmkarte →</div>
+          <div class="mode-hint" id="mode-search-hint">Mit Foto-Auswertung und Darmkarte →</div>
         </button>
 
         <button class="mode-card" id="btn-mode-findings">
           <div>
             <div class="mode-card-top">
               <div class="mode-icon">🩺</div>
-              <h3>Zufällige Pathologien</h3>
+              <h3 id="mode-findings-title">Zufällige Pathologien</h3>
             </div>
-            <p>Fahre frei durch den Darm mit zufälliger Sigmadivertikulose, Polypen, Polypenrasen sowie Rektum- oder stenosierendem Kolonkarzinom.</p>
+            <p id="mode-findings-desc">Fahre frei durch den Darm mit zufälliger Sigmadivertikulose, Polypen, Polypenrasen sowie Rektum- oder stenosierendem Kolonkarzinom.</p>
           </div>
-          <div class="mode-hint">Befundbericht mit Fotos →</div>
+          <div class="mode-hint" id="mode-findings-hint">Befundbericht mit Fotos →</div>
         </button>
       </div>
 
       <div class="menu-toggles-grid">
         <div class="texture-toggle-bar">
           <div class="texture-toggle-info">
-            <strong>Echte Schleimhauttexturierung / Befundfotos</strong>
-            <span>Schaltet reale Endoskopie-Texturen und Befundfotos (GastroVision, CC BY 4.0) zu oder ab.</span>
+            <strong id="tex-toggle-title">Echte Schleimhauttexturierung / Befundfotos</strong>
+            <span id="tex-toggle-desc">Schaltet reale Endoskopie-Texturen und Befundfotos (GastroVision, CC BY 4.0) zu oder ab.</span>
             <span class="texture-status" id="texture-status-badge">Stilisierte Darstellung aktiv</span>
           </div>
           <label class="switch" title="Echte Endoskopie-Texturierung ein- oder ausschalten">
@@ -647,8 +673,8 @@
 
         <div class="texture-toggle-bar">
           <div class="texture-toggle-info">
-            <strong>Audiokommentare</strong>
-            <span>Spielt bei aktivierter Option automatisch die erklärenden Sprachkommentare an den Stationen ab.</span>
+            <strong id="audio-toggle-title">Audiokommentare</strong>
+            <span id="audio-toggle-desc">Spielt bei aktivierter Option automatisch die erklärenden Sprachkommentare an den Stationen ab.</span>
             <span class="texture-status" id="audio-status-badge">Audiokommentare ausgeschaltet</span>
           </div>
           <label class="switch" title="Audiokommentare ein- oder ausschalten">
@@ -660,7 +686,7 @@
 
       <div class="menu-footer">
         <span id="engine-badge">Initialisiere Rechenkern...</span>
-        <span>Desktop (Maus/Tastatur) und Meta Quest (WebXR)</span>
+        <span id="platform-hint-text">Desktop (Maus/Tastatur) und Meta Quest (WebXR)</span>
       </div>
     </div>
   </div>
@@ -669,47 +695,36 @@
   <div id="info-modal">
     <div class="info-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h2>Info</h2>
+        <h2 id="info-modal-title">Info</h2>
         <button class="icon-btn" id="btn-close-info">✕ Schließen</button>
       </div>
 
       <div class="info-section">
-        <h4>Herkunft der 3D-, Textur- und Kartendaten</h4>
+        <h4 id="data-origin-title">Herkunft der 3D-, Textur- und Kartendaten</h4>
         <p>
-          Die dreidimensionale Darmgeometrie sowie sämtliche pathologischen Modelle werden vollständig
-          prozedural generiert. Es erfolgt kein Zugriff auf externe Server oder CDNs. Alle Bibliotheken und
-          Dateien liegen lokal auf diesem Server.
+          <span id="data-origin-p1">Die dreidimensionale Darmgeometrie sowie sämtliche pathologischen Modelle werden vollständig prozedural generiert. Es erfolgt kein Zugriff auf externe Server oder CDNs. Alle Bibliotheken und Dateien liegen lokal auf diesem Server.</span>
         </p>
         <p style="margin-top:8px;">
-          <strong>Optionale echte Endoskopie-Texturen und Befundfotos:</strong> Bei aktivierter
-          Texturierung nutzt ColoView lokal aufbereitete, anonymisierte Aufnahmen aus dem
-          Open-Access-Datensatz <em>GastroVision</em> (Jha, D. et al., Bærum Hospital Norwegen und
-          Karolinska University Hospital Schweden; Repository: <code>osf.io/84e7f</code>,
-          Lizenz: <strong>CC BY 4.0</strong>).
+          <strong id="data-origin-p2-prefix">Optionale echte Endoskopie-Texturen und Befundfotos:</strong> <span id="data-origin-p2-body">Bei aktivierter Texturierung nutzt ColoView lokal aufbereitete, anonymisierte Aufnahmen aus dem Open-Access-Datensatz GastroVision (Jha, D. et al., Bærum Hospital Norwegen und Karolinska University Hospital Schweden; Repository: osf.io/84e7f, Lizenz: CC BY 4.0).</span>
         </p>
         <p style="margin-top:8px;">
-          <strong>Anatomische Übersichtskarte:</strong> Adaptiert nach einer gemeinfreien Zeichnung aus
-          <em>Henry Gray: Anatomy of the Human Body (1918, Plate 1085, Public Domain)</em>.
+          <strong id="data-origin-p3-prefix">Anatomische Übersichtskarte:</strong> <span id="data-origin-p3-body">Adaptiert nach einer gemeinfreien Zeichnung aus Henry Gray: Anatomy of the Human Body (1918, Plate 1085, Public Domain).</span>
         </p>
       </div>
 
       <div class="info-section">
-        <h4>Lizenz</h4>
+        <h4 id="license-title">Lizenz</h4>
         <p>
-          Diese Software steht unter der
-          <a href="https://polyformproject.org/licenses/noncommercial/1.0.0/" target="_blank" rel="noopener noreferrer" class="info-link">PolyForm Noncommercial License 1.0.0</a>.
-          Sie darf von allen jederzeit für nicht-kommerzielle Zwecke (z. B. Forschung, Lehre und Schulungszwecke)
-          frei verwendet, kopiert und angepasst werden. Der kommerzielle Einsatz ist strikt untersagt
-          (insbesondere Verkauf, kostenpflichtige Bereitstellung oder Nutzung im Rahmen kommerzieller Beratungs- und Dienstleistungen).
+          <span id="license-body">Diese Software steht unter der PolyForm Noncommercial License 1.0.0. Sie darf von allen jederzeit für nicht-kommerzielle Zwecke (z. B. Forschung, Lehre und Schulungszwecke) frei verwendet, kopiert und angepasst werden. Der kommerzielle Einsatz ist strikt untersagt (insbesondere Verkauf, kostenpflichtige Bereitstellung oder Nutzung im Rahmen kommerzieller Beratungs- und Dienstleistungen).</span> <a href="https://polyformproject.org/licenses/noncommercial/1.0.0/" target="_blank" rel="noopener noreferrer" class="info-link">PolyForm Noncommercial License 1.0.0</a>
         </p>
       </div>
 
       <div class="info-section" style="margin-bottom:0;">
-        <h4>Verantwortlich</h4>
+        <h4 id="responsible-title">Verantwortlich</h4>
         <div class="imprint-card">
-          <div>Dieses Tool wurde gebaut und zur Verfügung gestellt von</div>
-          <div>abdominalsurgery.com</div>
-          <div>c/o Bruns, Dalbekstieg 13, 21029 Börnsen</div>
+          <div id="imprint-line-1">Dieses Tool wurde gebaut und zur Verfügung gestellt von</div>
+          <div id="imprint-line-2">abdominalsurgery.com</div>
+          <div id="imprint-line-3">c/o Bruns, Dalbekstieg 13, 21029 Börnsen</div>
           <div id="email-reveal-area">
             <button class="icon-btn" id="btn-reveal-email" type="button">✉️ Kontakt</button>
           </div>
@@ -736,29 +751,29 @@
 
     <div id="minimap-container">
       <div class="minimap-header">
-        <span>Darmkarte</span>
+        <span id="minimap-title-text">Darmkarte</span>
         <span id="minimap-cm">0 cm</span>
       </div>
       <canvas id="colon-minimap" width="224" height="224" title="Klicke auf einen Abschnitt"></canvas>
-      <div class="minimap-credit">Vorlage: H. Gray, Anatomy (1918, Public Domain)</div>
+      <div class="minimap-credit" id="minimap-credit-text">Vorlage: H. Gray, Anatomy (1918, Public Domain)</div>
     </div>
 
     <!-- Einführungs-Infotafel zu Beginn der Geführten Tour -->
     <div id="tour-intro-card">
-      <div class="tag">Geführte Tour · Überblick</div>
-      <h2>Der menschliche Dickdarm (Kolon)</h2>
+      <div class="tag" id="intro-tag-text">Geführte Tour · Überblick</div>
+      <h2 id="intro-title-text">Der menschliche Dickdarm (Kolon)</h2>
       <div class="intro-facts">
         <div class="intro-fact-item">
-          <strong>Aufgabe im Verdauungssystem</strong>
-          <p>Der Dickdarm entzieht dem unverdaulichen Nahrungsbrei Wasser und Elektrolyte, dickt den Darminhalt ein und beherbergt die natürliche Darmflora (Mikrobiom).</p>
+          <strong id="intro-fact1-title">Aufgabe im Verdauungssystem</strong>
+          <p id="intro-fact1-body">Der Dickdarm entzieht dem unverdaulichen Nahrungsbrei Wasser und Elektrolyte, dickt den Darminhalt ein und beherbergt die natürliche Darmflora (Mikrobiom).</p>
         </div>
         <div class="intro-fact-item">
-          <strong>Länge und Untersuchungsstrecke</strong>
-          <p>Insgesamt misst der Dickdarm etwa 1,2 bis 1,5 Meter. In dieser virtuellen Darmspiegelung folgen wir dem Weg vom Darmausgang rund 120 cm weit bis in den letzten Abschnitt des Dünndarms.</p>
+          <strong id="intro-fact2-title">Länge und Untersuchungsstrecke</strong>
+          <p id="intro-fact2-body">Insgesamt misst der Dickdarm etwa 1,2 bis 1,5 Meter. In dieser virtuellen Darmspiegelung folgen wir dem Weg vom Darmausgang rund 120 cm weit bis in den letzten Abschnitt des Dünndarms.</p>
         </div>
         <div class="intro-fact-item">
-          <strong>Anatomische Abschnitte (vom Ausgang zum Dünndarm)</strong>
-          <p>Mastdarm (Rektum) → S-Darm (Sigma) → absteigender Dickdarm (Colon descendens) → querer Dickdarm (Colon transversum) → aufsteigender Dickdarm (Colon ascendens) → Blinddarm (Zökum) mit Übergang ins terminale Ileum.</p>
+          <strong id="intro-fact3-title">Anatomische Abschnitte (vom Ausgang zum Dünndarm)</strong>
+          <p id="intro-fact3-body">Mastdarm (Rektum) → S-Darm (Sigma) → absteigender Dickdarm (Colon descendens) → querer Dickdarm (Colon transversum) → aufsteigender Dickdarm (Colon ascendens) → Blinddarm (Zökum) mit Übergang ins terminale Ileum.</p>
         </div>
       </div>
       <button type="button" id="btn-start-guided-tour">▶ Tour starten</button>
@@ -818,11 +833,11 @@
 
       <div class="eval-body">
         <div class="eval-map-box">
-          <strong style="font-size:0.84rem; color:#e2e8f0;">Zuordnung auf der Darmkarte</strong>
+          <strong id="eval-map-heading" style="font-size:0.84rem; color:#e2e8f0;">Zuordnung auf der Darmkarte</strong>
           <canvas id="eval-minimap" width="240" height="240"></canvas>
           <div class="legend-row">
-            <span><i class="dot-legend" style="background:#10b981;"></i>Erkannt</span>
-            <span><i class="dot-legend" style="background:#e11d48;"></i>Übersehen</span>
+            <span><i class="dot-legend" style="background:#10b981;"></i><span id="legend-found-text">Erkannt</span></span>
+            <span><i class="dot-legend" style="background:#e11d48;"></i><span id="legend-missed-text">Übersehen</span></span>
           </div>
         </div>
         <div class="photo-grid" id="eval-photo-grid"></div>
@@ -830,7 +845,7 @@
 
       <div class="report-box" id="eval-report-box">
         <div class="report-header">
-          <h3>📋 Koloskopie-Befundbericht</h3>
+          <h3 id="report-heading-text">📋 Koloskopie-Befundbericht</h3>
           <button class="icon-btn" id="btn-copy-report" type="button">📋 Befund kopieren</button>
         </div>
         <div id="eval-report-text"></div>
@@ -859,6 +874,6 @@
       }, 1800);
     });
   </script>
-  <script type="module" src="./src/main.js?v=27"></script>
+  <script type="module" src="./src/main.js?v=29"></script>
 </body>
 </html>

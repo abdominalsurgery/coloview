@@ -2,127 +2,266 @@ export function cmForT(t) {
   return Math.round(Math.max(0, Math.min(1, t)) * 122);
 }
 
-export const TEACHING_METADATA = [
-  {
-    id: 1,
-    key: 'rectal_carcinoma',
-    category: 'rectal_carcinoma',
-    segment: 'Rektum',
-    title: 'Rektumkarzinom',
-    subtitle: 'Exophytisch-ulzerierter Enddarmtumor (ca. 8 cm ab ano)',
-    sizeMm: 26.0,
-    everydayComparison: 'Kirsche / Kastanie (ca. 26 mm)',
-    audioFile: './audio/station_1_rektumkarzinom.mp3',
-    laymanText:
-      'Im unteren bis mittleren Mastdarm (Rektum, ca. 8 cm ab ano) wächst ein blumenkohlartiger, zentral geschwürig zerfallener Tumor in das Darmlumen vor. Aufgrund der Nähe zum Schließmuskel und den dann auch unterschiedlichen Therapiestrategien erfordert ein Rektumkarzinom eine besonders sorgfältige Stadieneinteilung.'
-  },
-  {
-    id: 2,
-    key: 'normal',
-    category: 'normal',
-    segment: 'Rektosigmoidaler Übergang',
-    title: 'Normale Darmschleimhaut',
-    subtitle: 'Gesunder Referenzbefund (ca. 16 cm ab ano)',
-    sizeMm: 0,
-    everydayComparison: 'Glatte Pfirsichhaut (keine Vorwölbung)',
-    audioFile: './audio/station_1_gesund.mp3',
-    laymanText:
-      'So sieht eine gesunde Dickdarmschleimhaut aus: blass-rosafarben, feucht glänzend, mit feinen durchschimmernden Blutgefäßen und regelmäßigen halbmondförmigen Falten (Haustren).'
-  },
-  {
-    id: 3,
-    key: 'diverticula',
-    category: 'diverticula',
-    segment: 'Colon sigmoideum (Sigma)',
-    title: 'Ausgeprägte Sigmadivertikulose',
-    subtitle: 'Zahlreiche reizlose Wandausstülpungen im Sigma (ca. 28 cm ab ano)',
-    sizeMm: 7.0,
-    everydayComparison: 'Kirschkerne / kleine Erbsen (ca. 5–8 mm)',
-    audioFile: './audio/station_2_divertikel.mp3',
-    laymanText:
-      'Bei einer blanden Sigmadivertikulose finden sich im S-förmigen Dickdarm zahlreiche reizlose Taschen, die sich nach außen aus der Darmwand wölben – oft begleitet von kräftigeren Muskelfalten. Sie sind meist harmlos, sollten aber nicht mit Polypen verwechselt werden.'
-  },
-  {
-    id: 4,
-    key: 'hyperplastic',
-    category: 'polyp',
-    segment: 'Colon descendens',
-    title: 'Hyperplastischer Polyp',
-    subtitle: 'Kleine, meist gutartige Schleimhaut-Erhebung (ca. 45 cm ab ano)',
-    sizeMm: 4.5,
-    everydayComparison: 'Kleines Reiskorn (ca. 4–5 mm)',
-    audioFile: './audio/station_3_hyperplastisch.mp3',
-    laymanText:
-      'Ein flacher, blass-weißlicher Schleimhautbuckel von der Größe eines Reiskorns bei ca. 45 cm ab ano. Hyperplastische Polypen im absteigenden Dickdarm sind in der Regel harmlos.'
-  },
-  {
-    id: 5,
-    key: 'polyp_carpet',
-    category: 'polyp_carpet',
-    segment: 'Colon descendens / Flexura lienalis',
-    title: 'Polypenrasen (Polypose-Areal)',
-    subtitle: 'Beetförmige Ansammlung dicht stehender Polypen (ca. 59 cm ab ano)',
-    sizeMm: 36.0,
-    everydayComparison: 'Brombeere / Himbeer-Beet (ca. 35–40 mm Areal)',
-    audioFile: './audio/station_7_polypenrasen.mp3',
-    laymanText:
-      'Hier stehen zahlreiche kleine sessile und kurz gestielte Adenomknospen rasenartig dicht nebeneinander auf einem gemeinsamen Schleimhautareal (ca. 59 cm ab ano). Solche Polypenrasen werden in der Regel schrittweise mittels endoskopischer Mukosaresektion (EMR) abgetragen.'
-  },
-  {
-    id: 6,
-    key: 'pedunculated',
-    category: 'polyp',
-    segment: 'Colon transversum',
-    title: 'Kleiner gestielter Polyp (Adenom)',
-    subtitle: 'Typische Krebsvorstufe am Schleimhautstiel (ca. 73 cm ab ano)',
-    sizeMm: 9.0,
-    everydayComparison: 'Heidelbeere am Stiel (ca. 9 mm)',
-    audioFile: './audio/station_4_gestielt.mp3',
-    laymanText:
-      'Dieser Polyp wächst wie ein kleiner Pilz an einem Stiel ins Darminnere (ca. 73 cm ab ano). Solche Adenome können über Jahre bösartig werden – deshalb werden sie bei der Darmspiegelung direkt mit der Schlinge entfernt.'
-  },
-  {
-    id: 7,
-    key: 'carcinoma',
-    category: 'carcinoma',
-    segment: 'Colon ascendens',
-    title: 'Umschriebenes Kolonkarzinom',
-    subtitle: 'Lokal begrenzter Darmtumor ohne Stenose (ca. 90 cm ab ano)',
-    sizeMm: 22.0,
-    everydayComparison: 'Walnuss / 2-Euro-Münze (ca. 22 mm)',
-    audioFile: './audio/station_5_karzinom.mp3',
-    laymanText:
-      'Im aufsteigenden Dickdarm bei ca. 90 cm ab ano hat sich aus einem früheren Polypen ein lokal begrenzter, zentral ulzerierter Tumor gebildet, etwa so groß wie eine Walnuss. Er engt den Darm noch nicht ein.'
-  },
-  {
-    id: 8,
-    key: 'stenosing_carcinoma',
-    category: 'stenosing_carcinoma',
-    segment: 'Proximales Colon ascendens',
-    title: 'Subtotal stenosierendes Kolonkarzinom',
-    subtitle: 'Zirkulär wachsender Tumor mit hochgradiger Lumeneinengung (ca. 102 cm ab ano)',
-    sizeMm: 38.0,
-    everydayComparison: 'Enger Tumorring (Restlumen ca. 7–8 mm)',
-    audioFile: './audio/station_8_stenosekarzinom.mp3',
-    laymanText:
-      'Bei ca. 102 cm ab ano wächst ein fortgeschrittener Tumor ringförmig (zirkulär) um die gesamte Darmwand und engt den Durchgang hochgradig ein (subtotale Stenose). Das Endoskop kann den schmalen Restkanal gerade noch passieren.'
-  },
-  {
-    id: 9,
-    key: 'terminal_ileum',
-    category: 'normal',
-    segment: 'Terminales Ileum (Dünndarm)',
-    title: 'Terminales Ileum (Untersuchungsende)',
-    subtitle: 'Samtige Dünndarmschleimhaut hinter der Bauhin-Klappe (ca. 117 cm ab ano)',
-    sizeMm: 0,
-    everydayComparison: 'Feiner Samt mit engen Ringfalten',
-    audioFile: './audio/station_6_ileum.mp3',
-    laymanText:
-      'Nach dem Passieren der Ileozökalklappe (Bauhin-Klappe) blickt das Koloskop bei ca. 117 cm ab ano in den letzten Abschnitt des Dünndarms. Die Schleimhaut wirkt durch feine Darmzotten und enge Kerckring-Falten deutlich samtiger – ein sicheres Zeichen für eine vollständige Dickdarmspiegelung.'
-  }
-];
+let activeLocale = 'de';
+
+const TEACHING_METADATA_BY_LOCALE = {
+  de: [
+    {
+      id: 1,
+      key: 'rectal_carcinoma',
+      category: 'rectal_carcinoma',
+      segment: 'Rektum',
+      title: 'Rektumkarzinom',
+      subtitle: 'Exophytisch-ulzerierter Enddarmtumor (ca. 8 cm ab ano)',
+      sizeMm: 26.0,
+      everydayComparison: 'Kirsche / Kastanie (ca. 26 mm)',
+      audioFile: './audio/station_1_rektumkarzinom.mp3',
+      laymanText:
+        'Im unteren bis mittleren Mastdarm (Rektum, ca. 8 cm ab ano) wächst ein blumenkohlartiger, zentral geschwürig zerfallener Tumor in das Darmlumen vor. Aufgrund der Nähe zum Schließmuskel und den dann auch unterschiedlichen Therapiestrategien erfordert ein Rektumkarzinom eine besonders sorgfältige Stadieneinteilung.'
+    },
+    {
+      id: 2,
+      key: 'normal',
+      category: 'normal',
+      segment: 'Rektosigmoidaler Übergang',
+      title: 'Normale Darmschleimhaut',
+      subtitle: 'Gesunder Referenzbefund (ca. 16 cm ab ano)',
+      sizeMm: 0,
+      everydayComparison: 'Glatte Pfirsichhaut (keine Vorwölbung)',
+      audioFile: './audio/station_1_gesund.mp3',
+      laymanText:
+        'So sieht eine gesunde Dickdarmschleimhaut aus: blass-rosafarben, feucht glänzend, mit feinen durchschimmernden Blutgefäßen und regelmäßigen halbmondförmigen Falten (Haustren).'
+    },
+    {
+      id: 3,
+      key: 'diverticula',
+      category: 'diverticula',
+      segment: 'Colon sigmoideum (Sigma)',
+      title: 'Ausgeprägte Sigmadivertikulose',
+      subtitle: 'Zahlreiche reizlose Wandausstülpungen im Sigma (ca. 28 cm ab ano)',
+      sizeMm: 7.0,
+      everydayComparison: 'Kirschkerne / kleine Erbsen (ca. 5–8 mm)',
+      audioFile: './audio/station_2_divertikel.mp3',
+      laymanText:
+        'Bei einer blanden Sigmadivertikulose finden sich im S-förmigen Dickdarm zahlreiche reizlose Taschen, die sich nach außen aus der Darmwand wölben – oft begleitet von kräftigeren Muskelfalten. Sie sind meist harmlos, sollten aber nicht mit Polypen verwechselt werden.'
+    },
+    {
+      id: 4,
+      key: 'hyperplastic',
+      category: 'polyp',
+      segment: 'Colon descendens',
+      title: 'Hyperplastischer Polyp',
+      subtitle: 'Kleine, meist gutartige Schleimhaut-Erhebung (ca. 45 cm ab ano)',
+      sizeMm: 4.5,
+      everydayComparison: 'Kleines Reiskorn (ca. 4–5 mm)',
+      audioFile: './audio/station_3_hyperplastisch.mp3',
+      laymanText:
+        'Ein flacher, blass-weißlicher Schleimhautbuckel von der Größe eines Reiskorns bei ca. 45 cm ab ano. Hyperplastische Polypen im absteigenden Dickdarm sind in der Regel harmlos.'
+    },
+    {
+      id: 5,
+      key: 'polyp_carpet',
+      category: 'polyp_carpet',
+      segment: 'Colon descendens / Flexura lienalis',
+      title: 'Polypenrasen (Polypose-Areal)',
+      subtitle: 'Beetförmige Ansammlung dicht stehender Polypen (ca. 59 cm ab ano)',
+      sizeMm: 36.0,
+      everydayComparison: 'Brombeere / Himbeer-Beet (ca. 35–40 mm Areal)',
+      audioFile: './audio/station_7_polypenrasen.mp3',
+      laymanText:
+        'Hier stehen zahlreiche kleine sessile und kurz gestielte Adenomknospen rasenartig dicht nebeneinander auf einem gemeinsamen Schleimhautareal (ca. 59 cm ab ano). Solche Polypenrasen werden in der Regel schrittweise mittels endoskopischer Mukosaresektion (EMR) abgetragen.'
+    },
+    {
+      id: 6,
+      key: 'pedunculated',
+      category: 'polyp',
+      segment: 'Colon transversum',
+      title: 'Kleiner gestielter Polyp (Adenom)',
+      subtitle: 'Typische Krebsvorstufe am Schleimhautstiel (ca. 73 cm ab ano)',
+      sizeMm: 9.0,
+      everydayComparison: 'Heidelbeere am Stiel (ca. 9 mm)',
+      audioFile: './audio/station_4_gestielt.mp3',
+      laymanText:
+        'Dieser Polyp wächst wie ein kleiner Pilz an einem Stiel ins Darminnere (ca. 73 cm ab ano). Solche Adenome können über Jahre bösartig werden – deshalb werden sie bei der Darmspiegelung direkt mit der Schlinge entfernt.'
+    },
+    {
+      id: 7,
+      key: 'carcinoma',
+      category: 'carcinoma',
+      segment: 'Colon ascendens',
+      title: 'Umschriebenes Kolonkarzinom',
+      subtitle: 'Lokal begrenzter Darmtumor ohne Stenose (ca. 90 cm ab ano)',
+      sizeMm: 22.0,
+      everydayComparison: 'Walnuss / 2-Euro-Münze (ca. 22 mm)',
+      audioFile: './audio/station_5_karzinom.mp3',
+      laymanText:
+        'Im aufsteigenden Dickdarm bei ca. 90 cm ab ano hat sich aus einem früheren Polypen ein lokal begrenzter, zentral ulzerierter Tumor gebildet, etwa so groß wie eine Walnuss. Er engt den Darm noch nicht ein.'
+    },
+    {
+      id: 8,
+      key: 'stenosing_carcinoma',
+      category: 'stenosing_carcinoma',
+      segment: 'Proximales Colon ascendens',
+      title: 'Subtotal stenosierendes Kolonkarzinom',
+      subtitle: 'Zirkulär wachsender Tumor mit hochgradiger Lumeneinengung (ca. 102 cm ab ano)',
+      sizeMm: 38.0,
+      everydayComparison: 'Enger Tumorring (Restlumen ca. 7–8 mm)',
+      audioFile: './audio/station_8_stenosekarzinom.mp3',
+      laymanText:
+        'Bei ca. 102 cm ab ano wächst ein fortgeschrittener Tumor ringförmig (zirkulär) um die gesamte Darmwand und engt den Durchgang hochgradig ein (subtotale Stenose). Das Endoskop kann den schmalen Restkanal gerade noch passieren.'
+    },
+    {
+      id: 9,
+      key: 'terminal_ileum',
+      category: 'normal',
+      segment: 'Terminales Ileum (Dünndarm)',
+      title: 'Terminales Ileum (Untersuchungsende)',
+      subtitle: 'Samtige Dünndarmschleimhaut hinter der Bauhin-Klappe (ca. 117 cm ab ano)',
+      sizeMm: 0,
+      everydayComparison: 'Feiner Samt mit engen Ringfalten',
+      audioFile: './audio/station_6_ileum.mp3',
+      laymanText:
+        'Nach dem Passieren der Ileozökalklappe (Bauhin-Klappe) blickt das Koloskop bei ca. 117 cm ab ano in den letzten Abschnitt des Dünndarms. Die Schleimhaut wirkt durch feine Darmzotten und enge Kerckring-Falten deutlich samtiger – ein sicheres Zeichen für eine vollständige Dickdarmspiegelung.'
+    }
+  ],
+  en: [
+    {
+      id: 1,
+      key: 'rectal_carcinoma',
+      category: 'rectal_carcinoma',
+      segment: 'Rectum',
+      title: 'Rectal Carcinoma',
+      subtitle: 'Exophytic, ulcerated rectal tumor (~8 cm from anal verge)',
+      sizeMm: 26.0,
+      everydayComparison: 'Cherry / chestnut (~26 mm)',
+      audioFile: './audio/station_1_rektumkarzinom.mp3',
+      laymanText:
+        'In the lower to mid rectum (~8 cm from the anal verge), a cauliflower-like tumor with central ulceration protrudes into the lumen. Because of its proximity to the anal sphincter and distinct treatment pathways, rectal carcinoma requires careful staging.'
+    },
+    {
+      id: 2,
+      key: 'normal',
+      category: 'normal',
+      segment: 'Rectosigmoid Junction',
+      title: 'Normal Colonic Mucosa',
+      subtitle: 'Healthy reference finding (~16 cm from anal verge)',
+      sizeMm: 0,
+      everydayComparison: 'Smooth peach skin (no protrusion)',
+      audioFile: './audio/station_1_gesund.mp3',
+      laymanText:
+        'Healthy colonic mucosa appears pale pink and moist with a delicate submucosal vascular network and regular semilunar folds (haustra).'
+    },
+    {
+      id: 3,
+      key: 'diverticula',
+      category: 'diverticula',
+      segment: 'Sigmoid Colon',
+      title: 'Pronounced Sigmoid Diverticulosis',
+      subtitle: 'Numerous uninflamed outpouchings in the sigmoid (~28 cm from anal verge)',
+      sizeMm: 7.0,
+      everydayComparison: 'Cherry pits / small peas (~5–8 mm)',
+      audioFile: './audio/station_2_divertikel.mp3',
+      laymanText:
+        'In bland sigmoid diverticulosis, small outpouchings bulge outward through the sigmoid wall—often accompanied by prominent muscular folds. They are typically benign but should not be mistaken for polyps.'
+    },
+    {
+      id: 4,
+      key: 'hyperplastic',
+      category: 'polyp',
+      segment: 'Descending Colon',
+      title: 'Hyperplastic Polyp',
+      subtitle: 'Small, typically benign mucosal elevation (~45 cm from anal verge)',
+      sizeMm: 4.5,
+      everydayComparison: 'Grain of rice (~4–5 mm)',
+      audioFile: './audio/station_3_hyperplastisch.mp3',
+      laymanText:
+        'A flat, pale mucosal elevation about the size of a grain of rice at ~45 cm from the anal verge. Hyperplastic polyps in the descending colon are usually benign.'
+    },
+    {
+      id: 5,
+      key: 'polyp_carpet',
+      category: 'polyp_carpet',
+      segment: 'Descending Colon / Splenic Flexure',
+      title: 'Polyp Carpet (Polyposis Patch)',
+      subtitle: 'Lawn-like cluster of closely packed polyps (~59 cm from anal verge)',
+      sizeMm: 36.0,
+      everydayComparison: 'Blackberry / raspberry patch (~35–40 mm area)',
+      audioFile: './audio/station_7_polypenrasen.mp3',
+      laymanText:
+        'Numerous small sessile and short-stalked adenomatous buds sit densely together across a mucosal patch (~59 cm from the anal verge). Such polyp carpets are typically removed piecemeal via endoscopic mucosal resection (EMR).'
+    },
+    {
+      id: 6,
+      key: 'pedunculated',
+      category: 'polyp',
+      segment: 'Transverse Colon',
+      title: 'Small Pedunculated Polyp (Adenoma)',
+      subtitle: 'Classic premalignant lesion on a stalk (~73 cm from anal verge)',
+      sizeMm: 9.0,
+      everydayComparison: 'Blueberry on a stem (~9 mm)',
+      audioFile: './audio/station_4_gestielt.mp3',
+      laymanText:
+        'This polyp projects into the lumen on a stalk like a small mushroom (~73 cm from the anal verge). Adenomas can undergo malignant transformation over time and are therefore removed with a snare during colonoscopy.'
+    },
+    {
+      id: 7,
+      key: 'carcinoma',
+      category: 'carcinoma',
+      segment: 'Ascending Colon',
+      title: 'Circumscribed Colon Carcinoma',
+      subtitle: 'Localized bowel tumor without stenosis (~90 cm from anal verge)',
+      sizeMm: 22.0,
+      everydayComparison: 'Walnut / large coin (~22 mm)',
+      audioFile: './audio/station_5_karzinom.mp3',
+      laymanText:
+        'In the ascending colon (~90 cm from the anal verge), a localized, centrally ulcerated tumor—roughly the size of a walnut—has developed without narrowing the lumen.'
+    },
+    {
+      id: 8,
+      key: 'stenosing_carcinoma',
+      category: 'stenosing_carcinoma',
+      segment: 'Proximal Ascending Colon',
+      title: 'Subtotal Stenosing Colon Carcinoma',
+      subtitle: 'Annular tumor with high-grade luminal narrowing (~102 cm from anal verge)',
+      sizeMm: 38.0,
+      everydayComparison: 'Tight tumor ring (residual lumen ~7–8 mm)',
+      audioFile: './audio/station_8_stenosekarzinom.mp3',
+      laymanText:
+        'At ~102 cm from the anal verge, an annular tumor encircles the bowel wall and causes high-grade luminal narrowing (subtotal stenosis). The colonoscope can just pass the remaining narrow channel.'
+    },
+    {
+      id: 9,
+      key: 'terminal_ileum',
+      category: 'normal',
+      segment: 'Terminal Ileum (Small Bowel)',
+      title: 'Terminal Ileum (End of Exam)',
+      subtitle: 'Velvety small-bowel mucosa beyond the ileocecal valve (~117 cm from anal verge)',
+      sizeMm: 0,
+      everydayComparison: 'Fine velvet with delicate circular folds',
+      audioFile: './audio/station_6_ileum.mp3',
+      laymanText:
+        'After passing the ileocecal (Bauhin) valve at ~117 cm from the anal verge, the colonoscope views the distal small intestine. Fine villi and delicate folds give a velvety appearance—confirming complete ileocolonoscopy.'
+    }
+  ]
+};
+
+export const TEACHING_METADATA = TEACHING_METADATA_BY_LOCALE.de;
+
+export function setBridgeLocale(lang) {
+  activeLocale = lang === 'en' ? 'en' : 'de';
+  TEACHING_METADATA.splice(0, TEACHING_METADATA.length, ...TEACHING_METADATA_BY_LOCALE[activeLocale]);
+}
 
 export function segmentNameForT(t) {
+  if (activeLocale === 'en') {
+    if (t < 0.12) return 'Rectum';
+    if (t < 0.31) return 'Sigmoid Colon';
+    if (t < 0.49) return 'Descending Colon';
+    if (t < 0.69) return 'Transverse Colon';
+    if (t < 0.86) return 'Ascending Colon';
+    if (t < 0.915) return 'Cecum / Ileocecal Valve';
+    return 'Terminal Ileum';
+  }
   if (t < 0.12) return 'Rektum';
   if (t < 0.31) return 'Colon sigmoideum (Sigma)';
   if (t < 0.49) return 'Colon descendens';
@@ -130,6 +269,26 @@ export function segmentNameForT(t) {
   if (t < 0.86) return 'Colon ascendens';
   if (t < 0.915) return 'Zökum / Bauhin-Klappe';
   return 'Terminales Ileum';
+}
+
+function localizedMorphLabel(category, defaultDe, defaultEn) {
+  if (activeLocale === 'en') return defaultEn;
+  return defaultDe;
+}
+
+function formatLesionTitle(morphLabel, id, heightCm, sizeMm = null, isCarpet = false) {
+  if (activeLocale === 'en') {
+    if (isCarpet) return `${morphLabel} #${id} at ${heightCm} cm (~${sizeMm.toFixed(0)} mm)`;
+    if (typeof sizeMm === 'number' && sizeMm > 0) {
+      return `${morphLabel} #${id} at ${heightCm} cm (Ø ${sizeMm.toFixed(1)} mm)`;
+    }
+    return `${morphLabel} #${id} at ${heightCm} cm`;
+  }
+  if (isCarpet) return `${morphLabel} #${id} bei ${heightCm} cm (ca. ${sizeMm.toFixed(0)} mm)`;
+  if (typeof sizeMm === 'number' && sizeMm > 0) {
+    return `${morphLabel} #${id} bei ${heightCm} cm (Ø ${sizeMm.toFixed(1)} mm)`;
+  }
+  return `${morphLabel} #${id} bei ${heightCm} cm`;
 }
 
 export async function loadColonCore() {
@@ -210,76 +369,83 @@ function createWasmWrapper(mod) {
     const heightCm = cmForT(t);
 
     if (categoryCode === 0) {
+      const morphLabel = localizedMorphLabel('diverticula', 'Sigmadivertikel', 'Sigmoid Diverticulum');
       return {
         id,
         t,
         heightCm,
         sizeMm,
         category: 'diverticula',
-        morphLabel: 'Sigmadivertikel',
+        morphLabel,
         segment,
-        title: `Sigmadivertikel #${id} (${heightCm} cm)`,
+        title: formatLesionTitle(morphLabel, id, heightCm),
         worldPos,
         inwardNormal
       };
     }
     if (categoryCode === 2) {
+      const morphLabel = localizedMorphLabel('carcinoma', 'Umschriebenes Kolonkarzinom', 'Circumscribed Colon Carcinoma');
       return {
         id,
         t,
         heightCm,
         sizeMm,
         category: 'carcinoma',
-        morphLabel: 'Umschriebenes Kolonkarzinom',
+        morphLabel,
         segment,
-        title: `Kolonkarzinom #${id} bei ${heightCm} cm (Ø ${sizeMm.toFixed(1)} mm)`,
+        title: formatLesionTitle(morphLabel, id, heightCm, sizeMm),
         worldPos,
         inwardNormal
       };
     }
     if (categoryCode === 3) {
+      const morphLabel = localizedMorphLabel('rectal_carcinoma', 'Rektumkarzinom', 'Rectal Carcinoma');
       return {
         id,
         t,
         heightCm,
         sizeMm,
         category: 'rectal_carcinoma',
-        morphLabel: 'Rektumkarzinom',
+        morphLabel,
         segment,
-        title: `Rektumkarzinom #${id} bei ${heightCm} cm (Ø ${sizeMm.toFixed(1)} mm)`,
+        title: formatLesionTitle(morphLabel, id, heightCm, sizeMm),
         worldPos,
         inwardNormal
       };
     }
     if (categoryCode === 4) {
+      const morphLabel = localizedMorphLabel('stenosing_carcinoma', 'Subtotal stenosierendes Karzinom', 'Subtotal Stenosing Carcinoma');
       return {
         id,
         t,
         heightCm,
         sizeMm,
         category: 'stenosing_carcinoma',
-        morphLabel: 'Subtotal stenosierendes Karzinom',
+        morphLabel,
         segment,
-        title: `Subtotal stenosierendes Karzinom #${id} bei ${heightCm} cm`,
+        title: formatLesionTitle(morphLabel, id, heightCm),
         worldPos,
         inwardNormal
       };
     }
     if (categoryCode === 5) {
+      const morphLabel = localizedMorphLabel('polyp_carpet', 'Polypenrasen', 'Polyp Carpet');
       return {
         id,
         t,
         heightCm,
         sizeMm,
         category: 'polyp_carpet',
-        morphLabel: 'Polypenrasen',
+        morphLabel,
         segment,
-        title: `Polypenrasen #${id} bei ${heightCm} cm (ca. ${sizeMm.toFixed(0)} mm)`,
+        title: formatLesionTitle(morphLabel, id, heightCm, sizeMm, true),
         worldPos,
         inwardNormal
       };
     }
-    const morphLabel = morphType === 1 ? 'Gestielter Polyp' : 'Sessiler Polyp';
+    const morphLabel = morphType === 1
+      ? localizedMorphLabel('polyp', 'Gestielter Polyp', 'Pedunculated Polyp')
+      : localizedMorphLabel('polyp', 'Sessiler Polyp', 'Sessile Polyp');
     return {
       id,
       t,
@@ -288,7 +454,7 @@ function createWasmWrapper(mod) {
       category: 'polyp',
       morphLabel,
       segment,
-      title: `${morphLabel} #${id} bei ${heightCm} cm (Ø ${sizeMm.toFixed(1)} mm)`,
+      title: formatLesionTitle(morphLabel, id, heightCm, sizeMm),
       worldPos,
       inwardNormal
     };
@@ -949,9 +1115,9 @@ function createJsFallbackCore() {
         heightCm,
         sizeMm,
         category: 'polyp',
-        morphLabel: isPedunculated ? 'Gestielter Polyp' : 'Sessiler Polyp',
+        morphLabel: isPedunculated ? localizedMorphLabel('polyp', 'Gestielter Polyp', 'Pedunculated Polyp') : localizedMorphLabel('polyp', 'Sessiler Polyp', 'Sessile Polyp'),
         segment: segmentNameForT(t),
-        title: `Polyp #${i + 1} bei ${heightCm} cm (${sizeMm.toFixed(1)} mm)`,
+        title: formatLesionTitle(isPedunculated ? localizedMorphLabel('polyp', 'Gestielter Polyp', 'Pedunculated Polyp') : localizedMorphLabel('polyp', 'Sessiler Polyp', 'Sessile Polyp'), i + 1, heightCm, sizeMm),
         worldPos: pos,
         inwardNormal: inNorm
       });
@@ -1066,7 +1232,7 @@ function createJsFallbackCore() {
         heightCm: cmForT(t0),
         sizeMm: divMm,
         category: 'diverticula',
-        morphLabel: 'Sigmadivertikel',
+        morphLabel: localizedMorphLabel('diverticula', 'Sigmadivertikel', 'Sigmoid Diverticulum'),
         segment: segmentNameForT(t0),
         title: '',
         worldPos: pos,
@@ -1082,7 +1248,7 @@ function createJsFallbackCore() {
         appendSessile(lp, lc, luv, li, p.t, p.th, p.sizeMm, p.phase, false);
       }
       const { pos, inNorm } = samplePoint(p.t, p.th);
-      const morphLabel = p.isPedunculated ? 'Gestielter Polyp' : 'Sessiler Polyp';
+      const morphLabel = p.isPedunculated ? localizedMorphLabel('polyp', 'Gestielter Polyp', 'Pedunculated Polyp') : localizedMorphLabel('polyp', 'Sessiler Polyp', 'Sessile Polyp');
       anchors.push({
         id: 0,
         t: p.t,
@@ -1105,7 +1271,7 @@ function createJsFallbackCore() {
         heightCm: cmForT(carpetT),
         sizeMm: carpetSizeMm,
         category: 'polyp_carpet',
-        morphLabel: 'Polypenrasen',
+        morphLabel: localizedMorphLabel('polyp_carpet', 'Polypenrasen', 'Polyp Carpet'),
         segment: segmentNameForT(carpetT),
         title: '',
         worldPos: pos,
@@ -1123,7 +1289,7 @@ function createJsFallbackCore() {
         heightCm: cmForT(rectalCarcinomaT),
         sizeMm: chosenCarcSizeMm,
         category: 'rectal_carcinoma',
-        morphLabel: 'Rektumkarzinom',
+        morphLabel: localizedMorphLabel('rectal_carcinoma', 'Rektumkarzinom', 'Rectal Carcinoma'),
         segment: segmentNameForT(rectalCarcinomaT),
         title: '',
         worldPos: pos,
@@ -1138,7 +1304,7 @@ function createJsFallbackCore() {
         heightCm: cmForT(carcinomaT),
         sizeMm: chosenCarcSizeMm,
         category: 'carcinoma',
-        morphLabel: 'Umschriebenes Kolonkarzinom',
+        morphLabel: localizedMorphLabel('carcinoma', 'Umschriebenes Kolonkarzinom', 'Circumscribed Colon Carcinoma'),
         segment: segmentNameForT(carcinomaT),
         title: '',
         worldPos: pos,
@@ -1156,7 +1322,7 @@ function createJsFallbackCore() {
         heightCm: cmForT(stenosingT),
         sizeMm: chosenCarcSizeMm,
         category: 'stenosing_carcinoma',
-        morphLabel: 'Subtotal stenosierendes Karzinom',
+        morphLabel: localizedMorphLabel('stenosing_carcinoma', 'Subtotal stenosierendes Karzinom', 'Subtotal Stenosing Carcinoma'),
         segment: segmentNameForT(stenosingT),
         title: '',
         worldPos: pos,
@@ -1167,7 +1333,7 @@ function createJsFallbackCore() {
     anchors.sort((a, b) => a.t - b.t);
     anchors.forEach((a, idx) => {
       a.id = idx + 1;
-      a.title = `${a.morphLabel} #${a.id} bei ${a.heightCm} cm`;
+      a.title = formatLesionTitle(a.morphLabel, a.id, a.heightCm);
     });
 
     lesionGroups = [
